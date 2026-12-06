@@ -48,9 +48,33 @@ float cellLod() {
 
 mat2 rot(float a) { float c = cos(a), s = sin(a); return mat2(c, s, -s, c); }
 
+float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+
+float noise(vec2 p) {
+  vec2 i = floor(p), f = fract(p);
+  vec2 u = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0)), u.x), u.y);
+}
+
+float fbm(vec2 p) {
+  return noise(p) * 0.6 + noise(p * 2.03 + 17.0) * 0.28 + noise(p * 4.11 + 41.0) * 0.12;
+}
+
+// Arrival order of the reveal, 0..1: a diagonal sweep (top-left first) with an organic, noisy edge.
+float front(vec2 p) {
+  vec2 uv = p / uRes;
+  float d = (uv.x * 0.62 + uv.y * 0.38);
+  d = mix(d, fbm(p / (uCell * 7.0)), 0.3);
+  return clamp(d, 0.0, 1.0);
+}
+
+const float SPREAD = 0.6;
+
 float reveal(vec2 p) {
+  // progress 0 -> 0 everywhere, progress 1 -> 1 everywhere; in between a front travels across.
+  float g = clamp(uProgress * (1.0 + SPREAD) - front(p) * SPREAD, 0.0, 1.0);
   float local = uFocus.w * (1.0 - smoothstep(uFocus.z * 0.35, uFocus.z, length(p - uFocus.xy)));
-  return clamp(max(uProgress, local), 0.0, 1.0);
+  return clamp(max(g, local), 0.0, 1.0);
 }
 
 struct Cell { vec2 local; vec2 center; };
@@ -78,10 +102,21 @@ float shapeRadius(float c) {
   return sqrt(c / 3.14159) * mix(1.0, 1.3, c * c);
 }
 
-float ink(vec2 local, float c, float w) {
+// rough (cell units) roughens the edge like ink soaking into paper fibres.
+float ink(vec2 local, float c, float w, float rough) {
   if (c <= 0.002) return 0.0;
   float r = shapeRadius(clamp(c, 0.0, 1.0));
-  return 1.0 - smoothstep(r - w, r + w, shapeDist(local));
+  return 1.0 - smoothstep(r - w, r + w, shapeDist(local) - rough);
+}
+
+// Per-pixel edge wobble for the dots, buffer px in, cell units out.
+float bleed(vec2 p) {
+  return (fbm(p / max(uCell * 0.22, 1.5)) - 0.5) * 0.09;
+}
+
+// Fine paper tooth: a little per-pixel grain plus soft fibre clouds.
+float grain(vec2 p) {
+  return (hash(floor(p)) - 0.5) * 0.035 + (fbm(p / 3.5) - 0.5) * 0.04;
 }
 
 vec4 toCmyk(vec3 c) {
@@ -98,17 +133,23 @@ void main() {
   float mp = reveal(p);
   vec3 col;
 
+  float rough = bleed(p) * (1.0 - smoothstep(0.25, 0.75, mp));
+
   if (uInk == 3) {
     float angles[4] = float[4](0.2618, 1.3090, 0.0, 0.7854);
     vec3 inks[4] = vec3[4](vec3(0.0, 0.68, 0.94), vec3(0.93, 0.0, 0.55), vec3(1.0, 0.93, 0.0), vec3(0.11, 0.11, 0.13));
-    vec4 tone = toCmyk(textureLod(uImage, coverUv(p), lod * 0.5).rgb);
+    // Misregistration per plate (cell units): the plates drift into register as the reveal lands.
+    vec2 shifts[4] = vec2[4](vec2(0.22, -0.12), vec2(-0.18, 0.16), vec2(0.1, 0.24), vec2(0.0));
+    float drift = 1.0 - smoothstep(0.0, 0.55, mp);
     vec3 layer = uBg;
     for (int k = 0; k < 4; k++) {
-      Cell c = cellAt(p, uAngle + angles[k]);
+      vec2 pk = p + shifts[k] * uCell * drift;
+      Cell c = cellAt(pk, uAngle + angles[k]);
       float m = reveal(c.center);
       float cov = toCmyk(textureLod(uImage, coverUv(c.center), lod).rgb)[k];
-      float dotAmt = ink(c.local, min(1.0, cov * (1.0 + m * 0.6)), w);
-      float amount = mix(dotAmt, tone[k], smoothstep(0.15, 0.7, m));
+      float dotAmt = ink(c.local, min(1.0, cov * (1.0 + m * 0.6)), w, rough);
+      float tone = toCmyk(textureLod(uImage, coverUv(pk), lod * 0.5).rgb)[k];
+      float amount = mix(dotAmt, tone, smoothstep(0.15, 0.7, m));
       layer *= mix(vec3(1.0), inks[k], amount);
     }
     col = mix(layer, full, smoothstep(0.55, 1.0, mp));
@@ -130,13 +171,15 @@ void main() {
       dotColor = uInk1;
     }
     // Dots swell and merge, ink and paper both take the cell colour, then the mosaic resolves.
-    float dotAmt = ink(c.local, min(1.0, cov + m * 1.2), w);
+    float dotAmt = ink(c.local, min(1.0, cov + m * 1.2), w, rough);
     vec3 inkCol = mix(dotColor, s, smoothstep(0.2, 0.65, m));
     vec3 paperCol = mix(paper, s, smoothstep(0.3, 0.75, m));
     col = mix(paperCol, inkCol, dotAmt);
     col = mix(col, full, smoothstep(0.7, 1.0, mp));
   }
-  outColor = vec4(col, 1.0);
+  // Paper tooth while the print is showing; gone once the picture has resolved.
+  col += grain(p) * (1.0 - smoothstep(0.6, 1.0, mp));
+  outColor = vec4(clamp(col, 0.0, 1.0), 1.0);
 }
 `;
 
@@ -220,6 +263,11 @@ export class HalftoneRenderer {
   /** Paints the procedural scene shared with `<ane-scan-reveal>` (colour mode only). */
   bakeScene(seed: number, width: number, height: number): void {
     const gl = this.gl;
+    // Keep the bake within the GPU's texture limit, preserving the aspect ratio.
+    const max = gl.getParameter(gl.MAX_TEXTURE_SIZE) as number;
+    const fit = Math.min(1, max / Math.max(width, height, 1));
+    width = Math.max(1, Math.floor(width * fit));
+    height = Math.max(1, Math.floor(height * fit));
     const program = compileProgram(gl, SCENE_FRAG);
     const framebuffer = gl.createFramebuffer();
     gl.bindTexture(gl.TEXTURE_2D, this.#image);

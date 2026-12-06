@@ -35,6 +35,21 @@ export function revealAt(age: number, delay: number, duration: number): number {
   return easeInOutSine(clamp((age - delay) / duration, 0, 1)) + 0;
 }
 
+const BAKE_STEP = 512;
+const BAKE_MAX = 4096;
+
+/**
+ * Procedural-scene bake size for a host `cssWidth` px wide at `dpr`: the device width rounded up to a
+ * multiple of 512 (so small resizes don't re-bake), at least 512 and at most 4096; height follows `ratio`.
+ * The renderer additionally clamps to the GPU's MAX_TEXTURE_SIZE.
+ */
+export function bakeSize(cssWidth: number, dpr: number, ratio: number): [number, number] {
+  const device = Math.max(0, cssWidth) * Math.max(1, dpr || 1);
+  const width = clamp(Math.ceil(device / BAKE_STEP) * BAKE_STEP, BAKE_STEP, BAKE_MAX);
+  const r = Number.isFinite(ratio) && ratio > 0 ? ratio : 16 / 9;
+  return [width, Math.max(1, Math.round(width / r))];
+}
+
 type Rgb = [number, number, number];
 
 /** Resolves a CSS colour to 0..1 RGB through a 2D probe context; `fallback` when unavailable. */
@@ -115,6 +130,8 @@ export class HalftoneRevealElement extends EffectElement {
   #pixels: ImageData | null = null;
   #resize: ResizeObserver | null = null;
   #loadToken = 0;
+  /** Width of the current procedural bake in texels; 0 = needs a (re-)bake on the next fit. */
+  #bakedWidth = 0;
   #dpr = 1;
   #width = 0;
   #height = 0;
@@ -308,6 +325,22 @@ export class HalftoneRevealElement extends EffectElement {
     }
   }
 
+  /**
+   * Bakes the procedural scene at a size matched to the displayed width. Skips until the host has a
+   * size, and only re-bakes when the display grows past the current bake (shrinking keeps it).
+   */
+  #bakeScene(): void {
+    if (!this.#gl || this.getAttribute('src') || !this.#width) return;
+    const [width, height] = bakeSize(this.#width, this.#dpr, this.#ratio());
+    if (width <= this.#bakedWidth) return;
+    try {
+      this.#gl.bakeScene(this.#seed(), width, height);
+      this.#bakedWidth = width;
+    } catch (error) {
+      console.warn('[ai-native-effects] halftone-reveal: could not bake the procedural scene.', error);
+    }
+  }
+
   #load(): void {
     const token = ++this.#loadToken;
     const src = this.getAttribute('src');
@@ -315,13 +348,8 @@ export class HalftoneRevealElement extends EffectElement {
       this.#image = null;
       this.#pixels = null;
       this.#syncRatio();
-      if (this.#gl) {
-        try {
-          this.#gl.bakeScene(this.#seed(), 1280, Math.round(1280 / this.#ratio()));
-        } catch (error) {
-          console.warn('[ai-native-effects] halftone-reveal: could not bake the procedural scene.', error);
-        }
-      }
+      this.#bakedWidth = 0;
+      this.#bakeScene();
       this.#dirty = true;
       return;
     }
@@ -360,6 +388,7 @@ export class HalftoneRevealElement extends EffectElement {
     this.#height = rect.height;
     this.#canvas.width = Math.max(1, Math.round(rect.width * this.#dpr));
     this.#canvas.height = Math.max(1, Math.round(rect.height * this.#dpr));
+    this.#bakeScene();
     this.#dirty = true;
     this.tick(0);
   }

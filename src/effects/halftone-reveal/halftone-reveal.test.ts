@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getTickerStats } from '../../core/ticker';
-import { coverRect, HalftoneRevealElement, parseInk, parseRatio, parseShape, revealAt } from './index';
+import { bakeSize, coverRect, HalftoneRevealElement, parseInk, parseRatio, parseShape, revealAt } from './index';
 
 describe('halftone-reveal helpers', () => {
   it('parses shape and ink with safe defaults', () => {
@@ -39,6 +39,24 @@ describe('halftone-reveal helpers', () => {
     expect(coverRect(2000, 1000, 100, 100)).toEqual({ sx: 500, sy: 0, sw: 1000, sh: 1000 });
     expect(coverRect(1000, 2000, 100, 100)).toEqual({ sx: 0, sy: 500, sw: 1000, sh: 1000 });
     expect(coverRect(1600, 900, 160, 90)).toEqual({ sx: 0, sy: 0, sw: 1600, sh: 900 });
+  });
+
+  it('sizes the procedural bake to the displayed width', () => {
+    // rounds the device width up to a multiple of 512
+    expect(bakeSize(800, 1, 16 / 9)).toEqual([1024, 576]);
+    expect(bakeSize(1024, 1, 1)).toEqual([1024, 1024]);
+    expect(bakeSize(1025, 1, 1)).toEqual([1536, 1536]);
+    // scales with DPR; DPR below 1 or missing counts as 1
+    expect(bakeSize(800, 2, 16 / 9)).toEqual([2048, 1152]);
+    expect(bakeSize(800, 0.5, 16 / 9)).toEqual([1024, 576]);
+    expect(bakeSize(800, 0, 16 / 9)).toEqual([1024, 576]);
+    // floor 512, ceiling 4096
+    expect(bakeSize(100, 1, 1)).toEqual([512, 512]);
+    expect(bakeSize(0, 1, 16 / 9)).toEqual([512, 288]);
+    expect(bakeSize(3000, 2, 2)).toEqual([4096, 2048]);
+    // invalid ratios fall back to 16/9
+    expect(bakeSize(800, 1, Number.NaN)).toEqual([1024, 576]);
+    expect(bakeSize(800, 1, 0)).toEqual([1024, 576]);
   });
 });
 
