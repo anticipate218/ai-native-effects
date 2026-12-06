@@ -6,6 +6,21 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `<ane-halftone-reveal>` (Halftone Reveal, UI FX): a print-style reveal for generated or loading images in
+  WebGL2. The picture starts as a halftone screen; the dots swell, merge into a mosaic of the picture's own
+  colours and resolve into the full image, along a diagonal front with an organic, noisy edge. Dot edges
+  bleed slightly like ink in paper fibres and a fine paper tooth shows until the picture resolves. Inks:
+  `mono`, `duotone`, `color` and `cmyk` (four rotated plates that start out of register and drift into
+  register as the reveal lands); `dot`, `line` or `square` screens. Autoplays (`duration`, `delay`,
+  `loop`) or follows app progress via `progress`; optional `hover` spotlight (`radius`). `cell`, `angle`,
+  `softness`, `background`, `color`, `accent`, `ratio`, `seed`. `value`, `webgl`, `replay()` and
+  `ane-halftone-complete`. Without `src` it shows the procedural aerial scene, baked at a size matched to
+  the displayed width (512–4096, capped by `MAX_TEXTURE_SIZE`). `role="img"` with `alt`, a hidden
+  progressbar; reduced motion shows the full image at once. Falls back to a 2D dot screen without WebGL2
+  or for cross-origin images without CORS.
+
 ## [0.20.0] - 2026-11-27
 
 ### Added

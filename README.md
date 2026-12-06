@@ -154,6 +154,15 @@ AI Native Effects is a library of small, production-ready components built for e
       <br><sub><a href="https://anticipate218.github.io/ai-native-effects/effects/orbit-gallery.html">Playground</a> · <a href="docs/effects/orbit-gallery.md">Docs</a> · <a href="src/effects/orbit-gallery">Source</a></sub>
     </td>
   </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://anticipate218.github.io/ai-native-effects/effects/halftone-reveal.html"><img src="site/public/media/halftone-reveal.gif" alt="Halftone Reveal" width="100%"></a>
+      <br><b><a href="https://anticipate218.github.io/ai-native-effects/effects/halftone-reveal.html">Halftone Reveal</a></b> · <code>&lt;ane-halftone-reveal&gt;</code> · <sub>UI FX</sub>
+      <br><sub>A print-style image reveal: a halftone screen swells into a mosaic of the picture's own colours and resolves into the full image. Mono, duotone, colour or CMYK inks; dot, line or square screens; autoplay or drive it from generation progress, with a hover spotlight.</sub>
+      <br><sub><a href="https://anticipate218.github.io/ai-native-effects/effects/halftone-reveal.html">Playground</a> · <a href="docs/effects/halftone-reveal.md">Docs</a> · <a href="src/effects/halftone-reveal">Source</a></sub>
+    </td>
+    <td width="50%"></td>
+  </tr>
 </table>
 <!-- effects:end -->
 
