@@ -43,6 +43,21 @@ const BAKE_MAX = 4096;
  * multiple of 512 (so small resizes don't re-bake), at least 512 and at most 4096; height follows `ratio`.
  * The renderer additionally clamps to the GPU's MAX_TEXTURE_SIZE.
  */
+/** Most canvas pixels rendered per frame; larger hosts render at a lower scale and are upscaled by CSS. */
+export const PIXEL_BUDGET = 1_400_000;
+
+/**
+ * Canvas pixels per CSS pixel for a `cssWidth` × `cssHeight` host: `dpr × quality`, lowered so the canvas
+ * stays within {@link PIXEL_BUDGET}. Returns 1 for empty sizes.
+ */
+export function renderScale(cssWidth: number, cssHeight: number, dpr: number, quality: number): number {
+  const area = Math.max(0, cssWidth) * Math.max(0, cssHeight);
+  let scale = Math.max(1, dpr || 1) * clamp(quality, 0.1, 1);
+  if (!area) return scale;
+  if (area * scale * scale > PIXEL_BUDGET) scale = Math.sqrt(PIXEL_BUDGET / area);
+  return scale;
+}
+
 export function bakeSize(cssWidth: number, dpr: number, ratio: number): [number, number] {
   const device = Math.max(0, cssWidth) * Math.max(1, dpr || 1);
   const width = clamp(Math.ceil(device / BAKE_STEP) * BAKE_STEP, BAKE_STEP, BAKE_MAX);
@@ -133,6 +148,12 @@ export class HalftoneRevealElement extends EffectElement {
   /** Width of the current procedural bake in texels; 0 = needs a (re-)bake on the next fit. */
   #bakedWidth = 0;
   #dpr = 1;
+  /** Canvas pixels per CSS pixel for per-frame rendering: DPR × quality, capped by the pixel budget. */
+  #scale = 1;
+  /** Render quality 0.3..1; halved on software rasterisers and lowered further when frames run slow. */
+  #quality = 1;
+  #frameTimes: number[] = [];
+  #lastReal = 0;
   #width = 0;
   #height = 0;
 
@@ -297,6 +318,7 @@ export class HalftoneRevealElement extends EffectElement {
 
   #initRenderer(): void {
     this.#gl = HalftoneRenderer.create(this.#canvas);
+    if (this.#gl?.software) this.#quality = Math.min(this.#quality, 0.5);
     if (!this.#gl) {
       try {
         this.#ctx = this.#canvas.getContext('2d');
@@ -386,8 +408,9 @@ export class HalftoneRevealElement extends EffectElement {
     this.#dpr = Math.min(globalThis.devicePixelRatio || 1, 2);
     this.#width = rect.width;
     this.#height = rect.height;
-    this.#canvas.width = Math.max(1, Math.round(rect.width * this.#dpr));
-    this.#canvas.height = Math.max(1, Math.round(rect.height * this.#dpr));
+    this.#scale = renderScale(rect.width, rect.height, this.#dpr, this.#quality);
+    this.#canvas.width = Math.max(1, Math.round(rect.width * this.#scale));
+    this.#canvas.height = Math.max(1, Math.round(rect.height * this.#scale));
     this.#bakeScene();
     this.#dirty = true;
     this.tick(0);
@@ -432,15 +455,45 @@ export class HalftoneRevealElement extends EffectElement {
     }
 
     if (this.#dirty || this.#t !== prev || p.strength !== prevStrength) {
+      this.#adapt();
       this.#render();
       this.#dirty = false;
+    } else {
+      this.#lastReal = 0;
     }
+  }
+
+  /** Lowers the render quality when consecutive rendered frames run slow (e.g. software WebGL). */
+  #adapt(): void {
+    if (!this.#gl) return;
+    const now = performance.now();
+    if (this.#lastReal && now - this.#lastReal <= 250) {
+      this.#frameTimes.push(now - this.#lastReal);
+      if (this.#frameTimes.length > 15) this.#frameTimes.shift();
+      const avg = this.#frameTimes.reduce((a, b) => a + b, 0) / this.#frameTimes.length;
+      if (this.#frameTimes.length >= 15 && avg > 24 && this.#quality > 0.3) {
+        this.#quality = Math.max(0.3, this.#quality * 0.75);
+        this.#frameTimes = [];
+        this.#resizeCanvas();
+      }
+    } else {
+      this.#frameTimes = [];
+    }
+    this.#lastReal = now;
+  }
+
+  /** Re-applies the render scale to the canvas without re-baking the procedural scene. */
+  #resizeCanvas(): void {
+    if (!this.#width || !this.#height) return;
+    this.#scale = renderScale(this.#width, this.#height, this.#dpr, this.#quality);
+    this.#canvas.width = Math.max(1, Math.round(this.#width * this.#scale));
+    this.#canvas.height = Math.max(1, Math.round(this.#height * this.#scale));
   }
 
   #render(): void {
     if (!this.#width) return;
     const ink = this.#ink();
-    const dpr = this.#dpr;
+    const dpr = this.#scale;
     const cell = parseNumber(this.getAttribute('cell'), 10, 3, 80) * dpr;
     const radius = parseNumber(this.getAttribute('radius'), 120, 10, 2000) * dpr;
     const p = this.#pointer;
@@ -487,7 +540,7 @@ export class HalftoneRevealElement extends EffectElement {
           const iy = Math.min(px.height - 1, Math.max(0, Math.floor((fit.sy + (y / h) * fit.sh) * sy)));
           const o = (iy * px.width + ix) * 4;
           const s: Rgb = [px.data[o]! / 255, px.data[o + 1]! / 255, px.data[o + 2]! / 255];
-          const d = Math.hypot(x - ptr.x * this.#dpr, y - ptr.y * this.#dpr);
+          const d = Math.hypot(x - ptr.x * this.#scale, y - ptr.y * this.#scale);
           const m = Math.max(this.#t, ptr.strength * (1 - smoothstep(radius * 0.35, radius, d)));
           const base = ink === 'color' ? Math.max(s[0], s[1], s[2]) : 1 - (0.2126 * s[0] + 0.7152 * s[1] + 0.0722 * s[2]);
           const cov = Math.min(1, base + m * 1.2);

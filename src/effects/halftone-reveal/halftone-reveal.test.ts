@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getTickerStats } from '../../core/ticker';
-import { bakeSize, coverRect, HalftoneRevealElement, parseInk, parseRatio, parseShape, revealAt } from './index';
+import { bakeSize, coverRect, HalftoneRevealElement, parseInk, parseRatio, parseShape, PIXEL_BUDGET, renderScale, revealAt } from './index';
 
 describe('halftone-reveal helpers', () => {
   it('parses shape and ink with safe defaults', () => {
@@ -39,6 +39,22 @@ describe('halftone-reveal helpers', () => {
     expect(coverRect(2000, 1000, 100, 100)).toEqual({ sx: 500, sy: 0, sw: 1000, sh: 1000 });
     expect(coverRect(1000, 2000, 100, 100)).toEqual({ sx: 0, sy: 500, sw: 1000, sh: 1000 });
     expect(coverRect(1600, 900, 160, 90)).toEqual({ sx: 0, sy: 0, sw: 1600, sh: 900 });
+  });
+
+  it('caps the per-frame render scale by quality and the pixel budget', () => {
+    // DPR × quality while under budget
+    expect(renderScale(600, 400, 2, 1)).toBe(2);
+    expect(renderScale(600, 400, 2, 0.5)).toBe(1);
+    expect(renderScale(600, 400, 1, 1)).toBe(1);
+    // DPR below 1 or missing counts as 1
+    expect(renderScale(600, 400, 0, 1)).toBe(1);
+    // large hosts are scaled down to stay within the budget
+    const s = renderScale(1920, 1080, 1, 1);
+    expect(s).toBeLessThan(1);
+    expect(1920 * 1080 * s * s).toBeCloseTo(PIXEL_BUDGET, -2);
+    expect(renderScale(1920, 1080, 2, 1)).toBeCloseTo(s);
+    // empty sizes do not divide by zero
+    expect(renderScale(0, 0, 2, 0.5)).toBe(1);
   });
 
   it('sizes the procedural bake to the displayed width', () => {

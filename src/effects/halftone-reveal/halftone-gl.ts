@@ -212,6 +212,8 @@ const UNIFORMS = ['uImage', 'uRes', 'uImg', 'uCell', 'uAngle', 'uShape', 'uInk',
 
 export class HalftoneRenderer {
   readonly gl: WebGL2RenderingContext;
+  /** True on software rasterisers (SwiftShader, llvmpipe, WARP), where full-resolution frames are too slow. */
+  readonly software: boolean;
   #program: WebGLProgram;
   #vao: WebGLVertexArrayObject;
   #image: WebGLTexture;
@@ -237,6 +239,9 @@ export class HalftoneRenderer {
 
   private constructor(gl: WebGL2RenderingContext) {
     this.gl = gl;
+    const info = gl.getExtension('WEBGL_debug_renderer_info');
+    const renderer = String(info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER));
+    this.software = /swiftshader|llvmpipe|software|basic render/i.test(renderer);
     this.#vao = gl.createVertexArray();
     this.#image = gl.createTexture();
     this.#program = compileProgram(gl, FRAG);
