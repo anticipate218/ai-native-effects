@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.21.0] - 2026-12-07
+
 ### Added
 
 - `<ane-halftone-reveal>` (Halftone Reveal, UI FX): a print-style reveal for generated or loading images in
