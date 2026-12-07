@@ -220,6 +220,31 @@ test('scan reveal playground autoplays, switches to manual control and replays',
   expect(errors).toEqual([]);
 });
 
+test('halftone reveal playground autoplays to completion, switches ink and replays', async ({ page }) => {
+  const errors = collectErrors(page);
+  await page.goto('effects/halftone-reveal.html');
+  const reveal = page.locator('#effect');
+  type Halftone = HTMLElement & { webgl: boolean; value: number };
+  await expect(reveal).not.toHaveAttribute('progress');
+  expect(await reveal.evaluate((el) => (el as Halftone).webgl)).toBe(true);
+
+  // Default autoplay is 400 ms delay + 2600 ms reveal.
+  await expect(page.locator('#event-log')).toContainText('ane-halftone-complete', { timeout: 8000 });
+  await expect(page.locator('#event-log')).toContainText('ink mono');
+
+  // CMYK screens default to 0°, and the playground follows that.
+  await page.getByRole('button', { name: 'cmyk', exact: true }).click();
+  await expect(reveal).toHaveAttribute('ink', 'cmyk');
+  await expect(reveal).toHaveAttribute('angle', '0');
+  await expect(page.locator('#code-snippet')).toContainText('ink="cmyk"');
+  await expect(page.locator('#event-log')).toContainText('ink cmyk', { timeout: 8000 });
+
+  await page.getByRole('button', { name: 'Replay autoplay' }).click();
+  await expect.poll(() => reveal.evaluate((el) => (el as Halftone).value)).toBeLessThan(0.5);
+  await expect(reveal).toBeInViewport();
+  expect(errors).toEqual([]);
+});
+
 test('agent flow playground simulates a run, expands steps and adapts its layout', async ({ page }) => {
   const errors = collectErrors(page);
   await page.goto('effects/agent-flow.html');

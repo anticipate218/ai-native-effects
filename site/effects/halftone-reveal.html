@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Halftone Reveal · AI Native Effects</title>
+    <meta name="description" content="A print-style image reveal web component: a halftone screen swells into a colour mosaic and resolves into the full picture." />
+    <meta property="og:title" content="Halftone Reveal · AI Native Effects" />
+    <meta property="og:image" content="https://anticipate218.github.io/ai-native-effects/media/halftone-reveal.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#070914" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../shared/site.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="logo" href="../">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 7V3.5" stroke="#b9a8ff" stroke-width="2" stroke-linecap="round" /><circle cx="16" cy="3.5" r="2.2" fill="#5ef2ff" /><rect x="3" y="7" width="26" height="22" rx="9" fill="#8f75ff" /><rect x="7" y="11" width="18" height="13" rx="6" fill="#0b0e24" /><rect x="11" y="14" width="3" height="6" rx="1.5" fill="#5ef2ff" /><rect x="18" y="14" width="3" height="6" rx="1.5" fill="#5ef2ff" /></svg>
+          AI Native Effects
+        </a>
+        <nav class="nav" aria-label="Main">
+          <a href="../#effects">Effects</a>
+          <a class="hide-sm" href="https://github.com/anticipate218/ai-native-effects/blob/main/docs/zh-CN/effects/halftone-reveal.md" lang="zh-CN">中文文档</a>
+          <a href="https://github.com/anticipate218/ai-native-effects">GitHub</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main" class="wrap">
+      <div class="pg-head">
+        <div class="crumbs"><a href="../">Effects</a> / UI FX</div>
+        <h1>Halftone Reveal</h1>
+        <p class="lead">Turn the wait for a generated or uploaded image into a moment of print. The picture appears first as a halftone screen, the dots swell and merge into a mosaic of its own colours, then it resolves into the full image. Drive it from generation progress or let it autoplay.</p>
+      </div>
+
+      <div class="pg">
+        <div class="panel viewport" id="viewport" data-bg="dark">
+          <ane-halftone-reveal id="effect"></ane-halftone-reveal>
+          <div class="viewport-tools" role="group" aria-label="Preview background">
+            <button type="button" class="btn small" data-bg="dark" aria-pressed="true">Dark</button>
+            <button type="button" class="btn small" data-bg="light" aria-pressed="false">Light</button>
+            <button type="button" class="btn small" data-bg="checker" aria-pressed="false">Grid</button>
+          </div>
+        </div>
+        <aside class="panel controls" aria-label="Controls">
+          <div id="controls" style="display: grid; gap: 18px"></div>
+          <div class="control">
+            <span class="label">Try it</span>
+            <div class="actions">
+              <button type="button" class="btn small primary" id="replay">Replay autoplay</button>
+            </div>
+          </div>
+          <p class="crumbs" id="event-log">Listening for <code>ane-halftone-complete</code>…</p>
+        </aside>
+        <div class="panel code" id="code"></div>
+      </div>
+
+      <section class="api" aria-labelledby="api-title">
+        <h2 id="api-title">API</h2>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Attributes table">
+          <table>
+            <thead><tr><th scope="col">Attribute</th><th scope="col">Values</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead>
+            <tbody>
+              <tr><td><code>src</code></td><td>image URL</td><td>procedural scene</td><td>Picture to reveal. Must be CORS-enabled for the WebGL renderer.</td></tr>
+              <tr><td><code>alt</code></td><td>text</td><td><code>Halftone image</code></td><td>Description of the image for assistive technology.</td></tr>
+              <tr><td><code>progress</code></td><td><code>0</code>–<code>1</code></td><td>unset</td><td>When present, the app drives the reveal. Otherwise it autoplays.</td></tr>
+              <tr><td><code>duration</code></td><td>ms</td><td><code>2600</code></td><td>Autoplay length.</td></tr>
+              <tr><td><code>delay</code></td><td>ms</td><td><code>400</code></td><td>Hold before the autoplay reveal starts.</td></tr>
+              <tr><td><code>loop</code></td><td>boolean</td><td>off</td><td>Repeat the autoplay.</td></tr>
+              <tr><td><code>cell</code></td><td><code>3</code>–<code>80</code> px</td><td><code>10</code></td><td>Halftone grid pitch.</td></tr>
+              <tr><td><code>angle</code></td><td>degrees</td><td><code>45</code> (<code>0</code> for <code>cmyk</code>)</td><td>Screen angle.</td></tr>
+              <tr><td><code>shape</code></td><td><code>dot</code> <code>line</code> <code>square</code></td><td><code>dot</code></td><td>Screen element shape.</td></tr>
+              <tr><td><code>ink</code></td><td><code>mono</code> <code>duotone</code> <code>color</code> <code>cmyk</code></td><td><code>mono</code></td><td>Ink model.</td></tr>
+              <tr><td><code>softness</code></td><td><code>0</code>–<code>1</code></td><td><code>0.15</code></td><td>Dot edge softness.</td></tr>
+              <tr><td><code>background</code></td><td>any CSS color</td><td><code>#f4f1ea</code> (<code>#0e0f13</code> for <code>color</code>)</td><td>Paper colour.</td></tr>
+              <tr><td><code>color</code></td><td>any CSS color</td><td><code>#16161a</code></td><td>Ink colour for <code>mono</code> and <code>duotone</code>.</td></tr>
+              <tr><td><code>accent</code></td><td>any CSS color</td><td><code>#ff4f7b</code></td><td>Second ink (paper) for <code>duotone</code>.</td></tr>
+              <tr><td><code>hover</code></td><td>boolean</td><td>off</td><td>Reveal a soft spot under the pointer.</td></tr>
+              <tr><td><code>radius</code></td><td><code>10</code>–<code>2000</code> px</td><td><code>120</code></td><td>Hover spot radius.</td></tr>
+              <tr><td><code>ratio</code></td><td><code>16/9</code>, <code>4:3</code>, <code>1.5</code></td><td>image's ratio</td><td>Aspect ratio, clamped to 0.25–6.</td></tr>
+              <tr><td><code>seed</code></td><td>integer</td><td><code>7</code></td><td>Seed for the procedural scene when no <code>src</code> is set.</td></tr>
+              <tr><td><code>size</code></td><td>CSS length</td><td><code>100%</code></td><td>Width. Height follows <code>ratio</code>.</td></tr>
+              <tr><td><code>speed</code></td><td><code>0</code>–<code>5</code></td><td><code>1</code></td><td>Animation time scale.</td></tr>
+              <tr><td><code>motion</code></td><td><code>auto</code> <code>reduce</code> <code>full</code></td><td><code>auto</code></td><td>Reduced-motion override.</td></tr>
+              <tr><td><code>ane-halftone-complete</code></td><td>event</td><td>–</td><td>Fires when the reveal reaches 1. <code>detail.ink</code> holds the ink. Call <code>replay()</code> to re-arm it.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="downloads">
+          <a class="btn small" href="../media/halftone-reveal.gif">GIF</a>
+          <a class="btn small" href="../media/halftone-reveal.mp4">MP4</a>
+          <a class="btn small" href="https://github.com/anticipate218/ai-native-effects/blob/main/docs/effects/halftone-reveal.md">Full docs</a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <span>MIT License · © 2026 anticipate218</span>
+        <span><a href="https://github.com/anticipate218/ai-native-effects/tree/main/src/effects/halftone-reveal">View source</a></span>
+      </div>
+    </footer>
+    <script type="module" src="./halftone-reveal.ts"></script>
+  </body>
+</html>

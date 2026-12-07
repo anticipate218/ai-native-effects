@@ -322,6 +322,23 @@
       "since": "0.20.0",
       "status": "stable",
       "preview": "<img src=\"./media/orbit-gallery-thumb.png\" alt=\"\" loading=\"lazy\" style=\"width:100%;height:100%;object-fit:cover\">"
+    },
+    {
+      "id": "halftone-reveal",
+      "tag": "ane-halftone-reveal",
+      "title": "Halftone Reveal",
+      "titleZh": "半调网点揭示",
+      "series": "UI FX",
+      "summary": "A print-style image reveal: a halftone screen swells into a mosaic of the picture's own colours and resolves into the full image. Mono, duotone, colour or CMYK inks; dot, line or square screens; autoplay or drive it from generation progress, with a hover spotlight.",
+      "summaryZh": "印刷风格的图片揭示：半调网点逐渐膨胀，融合成图片自身色彩的马赛克，最终呈现完整画面。支持单色、双色调、彩色和 CMYK 油墨，圆点、线条或方块网屏；可自动播放，也可由生成进度驱动，并带悬停聚光效果。",
+      "tech": [
+        "WebGL2",
+        "Web Component"
+      ],
+      "added": "2026-11-28",
+      "since": "0.21.0",
+      "status": "stable",
+      "preview": "<img src=\"./media/halftone-reveal-thumb.png\" alt=\"\" loading=\"lazy\" style=\"width:100%;height:100%;object-fit:cover\">"
     }
   ]
 }

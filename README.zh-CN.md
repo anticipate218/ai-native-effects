@@ -150,6 +150,15 @@ AI Native Effects 专门为这些时刻提供小而可用于生产的组件。�
       <br><sub><a href="https://anticipate218.github.io/ai-native-effects/effects/orbit-gallery.html">在线演示</a> · <a href="docs/zh-CN/effects/orbit-gallery.md">文档</a> · <a href="src/effects/orbit-gallery">源码</a></sub>
     </td>
   </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://anticipate218.github.io/ai-native-effects/effects/halftone-reveal.html"><img src="site/public/media/halftone-reveal.gif" alt="半调网点揭示" width="100%"></a>
+      <br><b><a href="https://anticipate218.github.io/ai-native-effects/effects/halftone-reveal.html">半调网点揭示</a></b> · <code>&lt;ane-halftone-reveal&gt;</code> · <sub>UI FX</sub>
+      <br><sub>印刷风格的图片揭示：半调网点逐渐膨胀，融合成图片自身色彩的马赛克，最终呈现完整画面。支持单色、双色调、彩色和 CMYK 油墨，圆点、线条或方块网屏；可自动播放，也可由生成进度驱动，并带悬停聚光效果。</sub>
+      <br><sub><a href="https://anticipate218.github.io/ai-native-effects/effects/halftone-reveal.html">在线演示</a> · <a href="docs/zh-CN/effects/halftone-reveal.md">文档</a> · <a href="src/effects/halftone-reveal">源码</a></sub>
+    </td>
+    <td width="50%"></td>
+  </tr>
 </table>
 <!-- effects:end -->
 
