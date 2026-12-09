@@ -13,6 +13,8 @@ const STYLE = /* css */ `
 }
 :host([hidden]) { display: none; }
 .content { position: relative; border-radius: inherit; }
+/* border-radius is not inherited: pass it through the slot so slotted content can use \`border-radius: inherit\`. */
+slot { border-radius: inherit; }
 canvas { position: absolute; pointer-events: none; z-index: 1; }
 `;
 
@@ -357,7 +359,8 @@ export class BeamBorderElement extends EffectElement {
   #drawBeam(ctx: CanvasRenderingContext2D, path: RoundRectPath, head: number, len: number, dir: number, alpha: number): void {
     const th = this.#thickness;
     ctx.globalCompositeOperation = 'lighter';
-    ctx.lineCap = 'round';
+    // Butt caps: round caps on short segments overlap heavily and additive blending turns each joint into a bead.
+    ctx.lineCap = 'butt';
     for (let pass = 0; pass < 2; pass++) {
       const glow = pass === 0;
       for (let i = 0; i < SEGMENTS; i++) {
@@ -366,7 +369,8 @@ export class BeamBorderElement extends EffectElement {
         ctx.strokeStyle = rgba(mixRgb(this.#color, this.#accent, u), glow ? fade * 0.22 : fade);
         ctx.lineWidth = glow ? th * 4.5 * (1 - u * 0.5) : th * (1 - u * 0.6);
         ctx.beginPath();
-        this.#trace(ctx, path, head - (dir * len * i) / SEGMENTS, len / SEGMENTS + 0.5, -dir);
+        // Segments abut exactly: under 'lighter', complementary edge coverage sums to 1, while any overlap is drawn twice and shows as a bright seam.
+        this.#trace(ctx, path, head - (dir * len * i) / SEGMENTS, len / SEGMENTS, -dir);
         ctx.stroke();
       }
     }
