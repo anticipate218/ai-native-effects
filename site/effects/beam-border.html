@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Beam Border · AI Native Effects</title>
+    <meta name="description" content="A comet-tailed beam that circles any card's rounded border, follows the pointer and splits on click." />
+    <meta property="og:title" content="Beam Border · AI Native Effects" />
+    <meta property="og:image" content="https://anticipate218.github.io/ai-native-effects/media/beam-border.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#070914" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../shared/site.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="logo" href="../">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 7V3.5" stroke="#b9a8ff" stroke-width="2" stroke-linecap="round" /><circle cx="16" cy="3.5" r="2.2" fill="#5ef2ff" /><rect x="3" y="7" width="26" height="22" rx="9" fill="#8f75ff" /><rect x="7" y="11" width="18" height="13" rx="6" fill="#0b0e24" /><rect x="11" y="14" width="3" height="6" rx="1.5" fill="#5ef2ff" /><rect x="18" y="14" width="3" height="6" rx="1.5" fill="#5ef2ff" /></svg>
+          AI Native Effects
+        </a>
+        <nav class="nav" aria-label="Main">
+          <a href="../#effects">Effects</a>
+          <a class="hide-sm" href="https://github.com/anticipate218/ai-native-effects/blob/main/docs/zh-CN/effects/beam-border.md" lang="zh-CN">中文文档</a>
+          <a href="https://github.com/anticipate218/ai-native-effects">GitHub</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main" class="wrap">
+      <div class="pg-head">
+        <div class="crumbs"><a href="../">Effects</a> / UI FX</div>
+        <h1>Beam Border</h1>
+        <p class="lead">Marks the one card on screen that is live, thinking or worth acting on: a beam circles its border at constant speed, springs towards the pointer or focused control, and splits in two on click. No spinner, no layout change.</p>
+      </div>
+
+      <div class="pg">
+        <div class="panel viewport" id="viewport" data-bg="dark">
+          <ane-beam-border id="effect">
+            <div style="padding:28px 32px;min-width:240px;border-radius:inherit;background:rgba(255,255,255,0.04);color:inherit;font:500 15px/1.5 system-ui,sans-serif">
+              <div style="font-weight:600;margin-bottom:6px">Thinking…</div>
+              <div style="opacity:0.7;margin-bottom:14px">Move the pointer near the border, click to split the beam.</div>
+              <button type="button" style="font:inherit;padding:6px 14px;border-radius:8px;border:1px solid rgba(255,255,255,0.2);background:transparent;color:inherit;cursor:pointer">Focus me</button>
+            </div>
+          </ane-beam-border>
+          <div class="viewport-tools" role="group" aria-label="Preview background">
+            <button type="button" class="btn small" data-bg="dark" aria-pressed="true">Dark</button>
+            <button type="button" class="btn small" data-bg="light" aria-pressed="false">Light</button>
+            <button type="button" class="btn small" data-bg="checker" aria-pressed="false">Grid</button>
+          </div>
+        </div>
+        <aside class="panel controls" aria-label="Controls">
+          <div id="controls" style="display: grid; gap: 18px"></div>
+        </aside>
+        <div class="panel code" id="code"></div>
+      </div>
+
+      <section class="api" aria-labelledby="api-title">
+        <h2 id="api-title">API</h2>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Attributes table">
+          <table>
+            <thead><tr><th scope="col">Attribute</th><th scope="col">Values</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead>
+            <tbody>
+              <tr><td><code>color</code></td><td>any CSS color</td><td><code>#7c5cff</code></td><td>Beam head color.</td></tr>
+              <tr><td><code>accent</code></td><td>any CSS color</td><td><code>#5ef2ff</code></td><td>Tail color; the tail fades from <code>color</code> to <code>accent</code>.</td></tr>
+              <tr><td><code>track</code></td><td>CSS color or <code>none</code></td><td><code>rgba(255,255,255,0.08)</code></td><td>Static border under the beam.</td></tr>
+              <tr><td><code>radius</code></td><td><code>0</code>–<code>999</code> px</td><td>host <code>border-radius</code>, else <code>16</code></td><td>Corner radius.</td></tr>
+              <tr><td><code>thickness</code></td><td><code>0.5</code>–<code>8</code> px</td><td><code>2</code></td><td>Line width.</td></tr>
+              <tr><td><code>length</code></td><td><code>0.05</code>–<code>0.9</code></td><td><code>0.28</code></td><td>Tail length as a fraction of the perimeter.</td></tr>
+              <tr><td><code>beams</code></td><td><code>1</code>–<code>4</code></td><td><code>1</code></td><td>Cruising beams, spaced evenly.</td></tr>
+              <tr><td><code>attract</code></td><td><code>0</code>–<code>2000</code> px</td><td><code>120</code></td><td>Pointer attraction radius from the border; <code>0</code> disables following.</td></tr>
+              <tr><td><code>burst</code></td><td><code>on</code> <code>off</code></td><td><code>on</code></td><td>Split the beam on click.</td></tr>
+              <tr><td><code>speed</code></td><td>number</td><td><code>1</code></td><td>Time scale; one lap every 4 s at <code>1</code>.</td></tr>
+              <tr><td><code>motion</code></td><td><code>auto</code> <code>reduce</code> <code>full</code></td><td><code>auto</code></td><td>Reduced-motion override.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="downloads">
+          <a class="btn small" href="../media/beam-border.gif">GIF</a>
+          <a class="btn small" href="../media/beam-border.mp4">MP4</a>
+          <a class="btn small" href="https://github.com/anticipate218/ai-native-effects/blob/main/docs/effects/beam-border.md">Full docs</a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <span>MIT License · © 2026 anticipate218</span>
+        <span><a href="https://github.com/anticipate218/ai-native-effects/tree/main/src/effects/beam-border">View source</a></span>
+      </div>
+    </footer>
+    <script type="module" src="./beam-border.ts"></script>
+  </body>
+</html>

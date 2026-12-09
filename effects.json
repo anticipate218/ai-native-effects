@@ -339,6 +339,23 @@
       "since": "0.21.0",
       "status": "stable",
       "preview": "<img src=\"./media/halftone-reveal-thumb.png\" alt=\"\" loading=\"lazy\" style=\"width:100%;height:100%;object-fit:cover\">"
+    },
+    {
+      "id": "beam-border",
+      "tag": "ane-beam-border",
+      "title": "Beam Border",
+      "titleZh": "光束边框",
+      "series": "UI FX",
+      "summary": "A comet-tailed beam that circles any card or button at constant speed, springs toward the pointer and splits in two on click.",
+      "summaryZh": "彗尾光束沿任意卡片或按钮边框匀速环绕，靠近时被指针吸引，点击后一分为二并在对侧汇合闪光。",
+      "tech": [
+        "Canvas",
+        "Web Component"
+      ],
+      "added": "2026-12-08",
+      "since": "0.21.0",
+      "status": "draft",
+      "preview": "<div style=\"width:100%;height:100%;display:grid;place-items:center\"><ane-beam-border radius=\"14\" attract=\"0\"><div style=\"padding:18px 24px;border-radius:inherit;background:rgba(255,255,255,0.04);color:#e8e8f0;font:500 13px/1.4 system-ui,sans-serif\">Thinking…</div></ane-beam-border></div>"
     }
   ]
 }
