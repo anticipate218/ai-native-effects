@@ -161,7 +161,12 @@ AI Native Effects is a library of small, production-ready components built for e
       <br><sub>A print-style image reveal: a halftone screen swells into a mosaic of the picture's own colours and resolves into the full image. Mono, duotone, colour or CMYK inks; dot, line or square screens; autoplay or drive it from generation progress, with a hover spotlight.</sub>
       <br><sub><a href="https://anticipate218.github.io/ai-native-effects/effects/halftone-reveal.html">Playground</a> · <a href="docs/effects/halftone-reveal.md">Docs</a> · <a href="src/effects/halftone-reveal">Source</a></sub>
     </td>
-    <td width="50%"></td>
+    <td width="50%" valign="top">
+      <a href="https://anticipate218.github.io/ai-native-effects/effects/beam-border.html"><img src="site/public/media/beam-border.gif" alt="Beam Border" width="100%"></a>
+      <br><b><a href="https://anticipate218.github.io/ai-native-effects/effects/beam-border.html">Beam Border</a></b> · <code>&lt;ane-beam-border&gt;</code> · <sub>UI FX</sub>
+      <br><sub>A comet-tailed beam circles any card or button at constant speed, pools under the pointer or focus and splits in two on click, flashing the border where the halves meet.</sub>
+      <br><sub><a href="https://anticipate218.github.io/ai-native-effects/effects/beam-border.html">Playground</a> · <a href="docs/effects/beam-border.md">Docs</a> · <a href="src/effects/beam-border">Source</a></sub>
+    </td>
   </tr>
 </table>
 <!-- effects:end -->
