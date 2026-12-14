@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.22.0] - 2026-12-14
+
 ### Added
 
 - `<ane-beam-border>` (Beam Border, UI FX): a comet-tailed beam that circles the rounded border of any card
