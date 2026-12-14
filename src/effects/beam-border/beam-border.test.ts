@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getTickerStats } from '../../core/ticker';
-import { BeamBorderElement, mixRgb, parseCanvasColor, parsePx } from './index';
+import { BeamBorderElement, mixRgb, parseCanvasColor, parsePx, spillRadius, tailSplit } from './index';
 
 function mount(attrs: Record<string, string> = {}, html = '<button>Go</button>'): BeamBorderElement {
   const el = document.createElement('ane-beam-border');
@@ -67,6 +67,12 @@ describe('<ane-beam-border>', () => {
     }
   });
 
+  it('reports position 0 and no burst before layout', () => {
+    const el = mount();
+    expect(el.position).toBe(0);
+    expect(el.bursting).toBe(false);
+  });
+
   it('does not burst under reduced motion', () => {
     const el = mount({ motion: 'reduce' });
     const handler = vi.fn();
@@ -74,6 +80,32 @@ describe('<ane-beam-border>', () => {
     el.burst(0.5);
     expect(handler).not.toHaveBeenCalled();
     expect(el.bursting).toBe(false);
+  });
+});
+
+describe('tail shape', () => {
+  it('stretches into a comet at cruise speed and pools when parked', () => {
+    expect(tailSplit(100, 1)).toEqual([100, 0]);
+    const [back, front] = tailSplit(100, 0);
+    expect(back).toBeCloseTo(22);
+    expect(front).toBeCloseTo(22);
+    // Out-of-range stretch is clamped.
+    expect(tailSplit(100, 3)).toEqual([100, 0]);
+    expect(tailSplit(100, -1)).toEqual(tailSplit(100, 0));
+  });
+
+  it('keeps the visible length monotonic while the beam speeds up', () => {
+    let previous = -1;
+    for (let k = 0; k <= 1; k += 0.1) {
+      const [back] = tailSplit(200, k);
+      expect(back).toBeGreaterThan(previous);
+      previous = back;
+    }
+  });
+
+  it('grows the light spill with the line width', () => {
+    expect(spillRadius(2)).toBe(46);
+    expect(spillRadius(4)).toBeGreaterThan(spillRadius(2));
   });
 });
 
