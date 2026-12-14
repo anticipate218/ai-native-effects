@@ -6,6 +6,23 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.22.0] - 2026-12-14
+
+### Added
+
+- `<ane-beam-border>` (Beam Border, UI FX): a comet-tailed beam that circles the rounded border of any card
+  or button in Canvas 2D, at constant on-screen speed through the corners (arc-length parameterised
+  outline). The pointer (within `attract` px, or anywhere inside) or keyboard focus pulls the lead beam the
+  short way round to the nearest border point on a critically damped spring; its tail shortens with its
+  speed, so a parked beam gathers into a symmetric pool of light that follows round the corners and lights
+  the card beneath it. A click or `burst()` splits it into two comets that race round both sides, meet on
+  the far side and flash the whole border once, then re-form and set off clockwise. White-hot core, halo and
+  light spill (`glow`), `color`, `accent`, `track`, `radius` (or the host's `border-radius`; `999` for
+  pills), `thickness`, `length`, `beams` (1–4), `burst`, `speed`; `position`, `bursting` and
+  `ane-beam-burst`. The glow paints outside the element as ink overflow (layout containment), so it never
+  adds page overflow. Reduced motion shows a static gradient ring with an instant highlight at the
+  pointer or focus and never bursts.
+
 ## [0.21.0] - 2026-12-07
 
 ### Added

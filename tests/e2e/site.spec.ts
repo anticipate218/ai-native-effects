@@ -722,3 +722,110 @@ test('orbit gallery: drag snaps to a card, side cards come round, keys and butto
   await expect(page.locator('#now')).toContainText('Night Swim');
   expect(errors).toEqual([]);
 });
+
+test('beam border cruises at its documented speed, follows the pointer and focus, and bursts on click', async ({ page }) => {
+  const errors = collectErrors(page);
+  await page.goto('effects/beam-border.html');
+  const el = page.locator('#effect');
+  await el.scrollIntoViewIfNeeded();
+  type Beam = HTMLElement & { position: number; bursting: boolean };
+  const position = () => el.evaluate((n) => (n as Beam).position);
+  const near = (a: number, b: number) => Math.min(Math.abs(a - b), 1 - Math.abs(a - b));
+  await page.mouse.move(2, 2);
+
+  // One lap every 4 s at speed 1 (0.25 of the perimeter per second); speed 2 doubles it.
+  const lapsPerSecond = () =>
+    el.evaluate(async (n) => {
+      const beam = n as Beam;
+      const p0 = beam.position;
+      const t0 = performance.now();
+      await new Promise((resolve) => setTimeout(resolve, 800));
+      return ((((beam.position - p0) % 1) + 1) % 1) / ((performance.now() - t0) / 1000);
+    });
+  const cruise = await lapsPerSecond();
+  expect(cruise).toBeGreaterThan(0.18);
+  expect(cruise).toBeLessThan(0.32);
+  await el.evaluate((n) => n.setAttribute('speed', '2'));
+  const fast = await lapsPerSecond();
+  expect(fast).toBeGreaterThan(0.38);
+  expect(fast).toBeLessThan(0.62);
+  await el.evaluate((n) => n.setAttribute('speed', '1'));
+
+  // Arc-length fractions on the default outline (radius 16, thickness 2: inset 1 px).
+  const box = (await el.boundingBox())!;
+  const r = 15;
+  const W = box.width - 2;
+  const H = box.height - 2;
+  const arc = (Math.PI / 2) * r;
+  const L = 2 * (W - 2 * r) + 2 * (H - 2 * r) + 4 * arc;
+  const rightMiddle = (W - 2 * r + arc + (H - 2 * r) / 2) / L;
+  const bottomMiddle = (W - 2 * r + arc + (H - 2 * r) + arc + (W - 2 * r) / 2) / L;
+  const topMiddle = (W / 2 - r) / L;
+
+  // The pointer just outside the right edge pulls the beam to the nearest point there.
+  await page.mouse.move(box.x + box.width + 30, box.y + box.height / 2);
+  await expect.poll(async () => near(await position(), rightMiddle), { timeout: 4000 }).toBeLessThan(0.02);
+
+  // Click near the bottom: two beams race round and meet on the top edge, where one beam re-forms.
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height - 6);
+  await page.mouse.move(2, 2);
+  expect(await el.evaluate((n) => (n as Beam).bursting)).toBe(true);
+  await expect(page.locator('#event-log')).toContainText('ane-beam-burst #1');
+  // Read the position on the first frame after the burst: polling from out here lets the beam cruise on first.
+  const reformed = await el.evaluate(async (n) => {
+    const beam = n as Beam;
+    const deadline = performance.now() + 4000;
+    while (beam.bursting && performance.now() < deadline) await new Promise((resolve) => requestAnimationFrame(resolve));
+    return { bursting: beam.bursting, position: beam.position };
+  });
+  expect(reformed.bursting).toBe(false);
+  expect(near(reformed.position, topMiddle)).toBeLessThan(0.03);
+
+  // Keyboard focus pulls the beam to the focused control (the button sits at the bottom).
+  await el.locator('.bb-cta').focus();
+  await expect.poll(async () => near(await position(), bottomMiddle), { timeout: 4000 }).toBeLessThan(0.04);
+
+  await page.getByLabel('Burst').selectOption('off');
+  await expect(page.locator('#code-snippet')).toContainText('burst="off"');
+  expect(errors).toEqual([]);
+});
+
+test('beam border draws a static ring and never bursts under reduced motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('effects/beam-border.html');
+  const el = page.locator('#effect');
+  await el.scrollIntoViewIfNeeded();
+  const box = (await el.boundingBox())!;
+  await page.mouse.click(box.x + box.width / 2, box.y + 8);
+  expect(await el.evaluate((n) => (n as HTMLElement & { bursting: boolean }).bursting)).toBe(false);
+  await expect(page.locator('#event-log')).not.toContainText('ane-beam-burst #');
+  // The canvas still shows the ring: some pixels on the border are lit.
+  const lit = await el.evaluate((n) => {
+    const canvas = n.shadowRoot!.querySelector('canvas')!;
+    const data = canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height).data;
+    let count = 0;
+    for (let i = 3; i < data.length; i += 4) if (data[i]! > 128) count++;
+    return count;
+  });
+  expect(lit).toBeGreaterThan(500);
+});
+
+test('beam border glow never adds page overflow, even against the viewport edge', async ({ page }) => {
+  await page.goto('effects/beam-border.html');
+  const overflow = await page.evaluate(async () => {
+    const el = document.createElement('ane-beam-border');
+    el.setAttribute('glow', '1');
+    el.setAttribute('thickness', '6');
+    el.style.cssText = 'position:absolute;top:0;right:0;width:160px;height:90px;display:block';
+    document.body.append(el);
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    const canvas = el.shadowRoot!.querySelector('canvas')!;
+    return {
+      page: document.documentElement.scrollWidth - window.innerWidth,
+      // The canvas itself still reaches outside the element: the glow is painted, not clipped.
+      reach: -parseFloat(canvas.style.left),
+    };
+  });
+  expect(overflow.reach).toBeGreaterThan(40);
+  expect(overflow.page).toBeLessThanOrEqual(0);
+});

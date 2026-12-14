@@ -157,7 +157,12 @@ AI Native Effects 专门为这些时刻提供小而可用于生产的组件。�
       <br><sub>印刷风格的图片揭示：半调网点逐渐膨胀，融合成图片自身色彩的马赛克，最终呈现完整画面。支持单色、双色调、彩色和 CMYK 油墨，圆点、线条或方块网屏；可自动播放，也可由生成进度驱动，并带悬停聚光效果。</sub>
       <br><sub><a href="https://anticipate218.github.io/ai-native-effects/effects/halftone-reveal.html">在线演示</a> · <a href="docs/zh-CN/effects/halftone-reveal.md">文档</a> · <a href="src/effects/halftone-reveal">源码</a></sub>
     </td>
-    <td width="50%"></td>
+    <td width="50%" valign="top">
+      <a href="https://anticipate218.github.io/ai-native-effects/effects/beam-border.html"><img src="site/public/media/beam-border.gif" alt="光束边框" width="100%"></a>
+      <br><b><a href="https://anticipate218.github.io/ai-native-effects/effects/beam-border.html">光束边框</a></b> · <code>&lt;ane-beam-border&gt;</code> · <sub>UI FX</sub>
+      <br><sub>彗尾光束沿任意卡片或按钮边框匀速环绕；指针或焦点靠近时汇聚成一团光跟随，点击后一分为二，在对侧汇合时点亮整圈边框。</sub>
+      <br><sub><a href="https://anticipate218.github.io/ai-native-effects/effects/beam-border.html">在线演示</a> · <a href="docs/zh-CN/effects/beam-border.md">文档</a> · <a href="src/effects/beam-border">源码</a></sub>
+    </td>
   </tr>
 </table>
 <!-- effects:end -->

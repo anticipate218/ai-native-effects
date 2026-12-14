@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Beam Border · AI Native Effects</title>
+    <meta name="description" content="A comet-tailed beam that circles any card's rounded border, follows the pointer and splits on click." />
+    <meta property="og:title" content="Beam Border · AI Native Effects" />
+    <meta property="og:image" content="https://anticipate218.github.io/ai-native-effects/media/beam-border.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#070914" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../shared/site.css" />
+    <style>
+      /* .viewport.bb-stage: the shared stylesheet loads after this block, so match its specificity and win.
+         minmax(0, 1fr): an auto track would size to the card and defeat the 100% cap on narrow screens. */
+      .viewport.bb-stage { gap: 26px; grid-template-columns: minmax(0, 1fr); }
+      .viewport.bb-stage > #effect { display: block; width: min(300px, 100%); }
+      .bb-card { box-sizing: border-box; width: 100%; padding: 20px; border-radius: inherit; color: #eef0ff;
+        background: radial-gradient(120% 70% at 50% 0%, rgba(124, 92, 255, 0.16), transparent 60%), linear-gradient(180deg, #151937, #0d1026);
+        font: 400 13px/1.45 ui-sans-serif, system-ui, 'Segoe UI', sans-serif; }
+      .bb-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+      .bb-row b { font-size: 15px; font-weight: 650; }
+      .bb-badge { padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 600; color: #e9e4ff;
+        background: linear-gradient(90deg, rgba(124, 92, 255, 0.32), rgba(94, 242, 255, 0.22)); box-shadow: inset 0 0 0 1px rgba(180, 165, 255, 0.35); }
+      .bb-blurb { margin: 4px 0 0; color: rgba(238, 240, 255, 0.66); }
+      .bb-price { margin-top: 10px; color: rgba(238, 240, 255, 0.66); }
+      .bb-price span { margin-right: 4px; color: #fff; font-size: 32px; font-weight: 700; letter-spacing: -0.04em; }
+      .bb-card ul { margin: 12px 0 16px; padding: 12px 0 0; border-top: 1px solid rgba(255, 255, 255, 0.1); list-style: none; display: grid; gap: 6px; }
+      .bb-card li::before { content: '✓'; margin-right: 8px; color: #7ce8ff; }
+      .bb-cta { width: 100%; height: 36px; border: 0; border-radius: 10px; color: #0c0e1f; background: linear-gradient(180deg, #fff, #dcdcf5);
+        font: 600 13px ui-sans-serif, system-ui, 'Segoe UI', sans-serif; cursor: pointer; }
+      .bb-cta:focus-visible, .bb-pill:focus-visible { outline: 2px solid #5ef2ff; outline-offset: 3px; }
+      .bb-pill { padding: 10px 20px; border: 0; border-radius: 999px; color: #eef0ff; background: #121530;
+        font: 600 13px ui-sans-serif, system-ui, 'Segoe UI', sans-serif; cursor: pointer; }
+      .viewport[data-bg='light'] .bb-pill { color: #1b1e33; background: #fff; }
+      /* Keep the card clear of the background switcher in the corner. */
+      @media (max-width: 640px) { .viewport.bb-stage { padding-top: 64px; } }
+    </style>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="logo" href="../">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 7V3.5" stroke="#b9a8ff" stroke-width="2" stroke-linecap="round" /><circle cx="16" cy="3.5" r="2.2" fill="#5ef2ff" /><rect x="3" y="7" width="26" height="22" rx="9" fill="#8f75ff" /><rect x="7" y="11" width="18" height="13" rx="6" fill="#0b0e24" /><rect x="11" y="14" width="3" height="6" rx="1.5" fill="#5ef2ff" /><rect x="18" y="14" width="3" height="6" rx="1.5" fill="#5ef2ff" /></svg>
+          AI Native Effects
+        </a>
+        <nav class="nav" aria-label="Main">
+          <a href="../#effects">Effects</a>
+          <a class="hide-sm" href="https://github.com/anticipate218/ai-native-effects/blob/main/docs/zh-CN/effects/beam-border.md" lang="zh-CN">中文文档</a>
+          <a href="https://github.com/anticipate218/ai-native-effects">GitHub</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main" class="wrap">
+      <div class="pg-head">
+        <div class="crumbs"><a href="../">Effects</a> / UI FX</div>
+        <h1>Beam Border</h1>
+        <p class="lead">Marks the one card on screen that is recommended, live or worth acting on. A beam circles its border at constant speed; bring the pointer or keyboard focus close and it springs to the nearest point, gathering into a pool of light that follows you round the corners. Click and it splits in two, races round both sides and flashes the whole border where the halves meet.</p>
+      </div>
+
+      <div class="pg">
+        <div class="panel viewport bb-stage" id="viewport" data-bg="dark">
+          <ane-beam-border id="effect">
+            <article class="bb-card">
+              <div class="bb-row"><b>Pro</b><span class="bb-badge">Most popular</span></div>
+              <p class="bb-blurb">For teams that ship every week.</p>
+              <div class="bb-price"><span>$24</span>/ month</div>
+              <ul>
+                <li>Unlimited projects</li>
+                <li>Priority support</li>
+                <li>Advanced analytics</li>
+              </ul>
+              <button type="button" class="bb-cta">Choose Pro</button>
+            </article>
+          </ane-beam-border>
+          <ane-beam-border id="pill" radius="999" thickness="1.5" length="0.45" glow="0.5" attract="80">
+            <button type="button" class="bb-pill">Get started →</button>
+          </ane-beam-border>
+          <div class="viewport-tools" role="group" aria-label="Preview background">
+            <button type="button" class="btn small" data-bg="dark" aria-pressed="true">Dark</button>
+            <button type="button" class="btn small" data-bg="light" aria-pressed="false">Light</button>
+            <button type="button" class="btn small" data-bg="checker" aria-pressed="false">Grid</button>
+          </div>
+        </div>
+        <aside class="panel controls" aria-label="Controls">
+          <div id="controls" style="display: grid; gap: 18px"></div>
+          <p class="crumbs" id="event-log">Move the pointer near the card, click it, or Tab to its button. Listening for <code>ane-beam-burst</code>…</p>
+        </aside>
+        <div class="panel code" id="code"></div>
+      </div>
+
+      <section class="api" aria-labelledby="api-title">
+        <h2 id="api-title">API</h2>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Attributes table">
+          <table>
+            <thead><tr><th scope="col">Attribute</th><th scope="col">Values</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead>
+            <tbody>
+              <tr><td><code>color</code></td><td>any CSS color</td><td><code>#7c5cff</code></td><td>Beam head color.</td></tr>
+              <tr><td><code>accent</code></td><td>any CSS color</td><td><code>#5ef2ff</code></td><td>Tail color; the tail fades from <code>color</code> to <code>accent</code>.</td></tr>
+              <tr><td><code>track</code></td><td>CSS color or <code>none</code></td><td><code>rgba(255,255,255,0.08)</code></td><td>Static border under the beam.</td></tr>
+              <tr><td><code>radius</code></td><td><code>0</code>–<code>999</code> px</td><td>host <code>border-radius</code>, else <code>16</code></td><td>Corner radius; <code>999</code> makes a pill.</td></tr>
+              <tr><td><code>thickness</code></td><td><code>0.5</code>–<code>8</code> px</td><td><code>2</code></td><td>Line width.</td></tr>
+              <tr><td><code>length</code></td><td><code>0.05</code>–<code>0.9</code></td><td><code>0.28</code></td><td>Tail length as a fraction of the perimeter.</td></tr>
+              <tr><td><code>beams</code></td><td><code>1</code>–<code>4</code></td><td><code>1</code></td><td>Cruising beams, spaced evenly.</td></tr>
+              <tr><td><code>glow</code></td><td><code>0</code>–<code>1</code></td><td><code>0.6</code></td><td>Strength of the halo and of the light the head throws on the card.</td></tr>
+              <tr><td><code>attract</code></td><td><code>0</code>–<code>2000</code> px</td><td><code>120</code></td><td>Pointer attraction radius from the border; <code>0</code> disables following.</td></tr>
+              <tr><td><code>burst</code></td><td><code>on</code> <code>off</code></td><td><code>on</code></td><td>Split the beam on click.</td></tr>
+              <tr><td><code>speed</code></td><td><code>0</code>–<code>5</code></td><td><code>1</code></td><td>Time scale; one lap every 4 s at <code>1</code>, <code>0</code> freezes.</td></tr>
+              <tr><td><code>motion</code></td><td><code>auto</code> <code>reduce</code> <code>full</code></td><td><code>auto</code></td><td>Reduced-motion override.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="downloads">
+          <a class="btn small" href="../media/beam-border.gif">GIF</a>
+          <a class="btn small" href="../media/beam-border.mp4">MP4</a>
+          <a class="btn small" href="https://github.com/anticipate218/ai-native-effects/blob/main/docs/effects/beam-border.md">Full docs</a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <span>MIT License · © 2026 anticipate218</span>
+        <span><a href="https://github.com/anticipate218/ai-native-effects/tree/main/src/effects/beam-border">View source</a></span>
+      </div>
+    </footer>
+    <script type="module" src="./beam-border.ts"></script>
+  </body>
+</html>
