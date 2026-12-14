@@ -44,6 +44,10 @@ export function parseCanvasColor(value: string, fallback: Rgb): Rgb {
   return fallback;
 }
 
+/** Reads a CSS-pixel attribute written either as a plain number (`16`) or with a unit (`16px`). */
+export const parsePx = (value: string | null, fallback: number, min: number, max: number): number =>
+  parseNumber(value?.trim().replace(/px$/i, '') ?? null, fallback, min, max);
+
 const rgba = (c: Rgb, a: number): string =>
   `rgba(${Math.round(c[0])},${Math.round(c[1])},${Math.round(c[2])},${clamp(a, 0, 1).toFixed(3)})`;
 
@@ -97,7 +101,7 @@ export class BeamBorderElement extends EffectElement {
   #dirty = true;
 
   get #thickness(): number {
-    return parseNumber(this.getAttribute('thickness'), 2, 0.5, 8);
+    return parsePx(this.getAttribute('thickness'), 2, 0.5, 8);
   }
   get #length(): number {
     return parseNumber(this.getAttribute('length'), 0.28, 0.05, 0.9);
@@ -106,7 +110,7 @@ export class BeamBorderElement extends EffectElement {
     return Math.round(parseNumber(this.getAttribute('beams'), 1, 1, 4));
   }
   get #attract(): number {
-    return parseNumber(this.getAttribute('attract'), 120, 0, 2000);
+    return parsePx(this.getAttribute('attract'), 120, 0, 2000);
   }
   get #burstEnabled(): boolean {
     return this.getAttribute('burst') !== 'off';
@@ -189,13 +193,13 @@ export class BeamBorderElement extends EffectElement {
 
   #syncRadius(): void {
     const radius = this.getAttribute('radius');
-    if (radius !== null && radius !== '') this.style.setProperty('--ane-beam-radius', `${parseNumber(radius, 16, 0, 999)}px`);
+    if (radius !== null && radius !== '') this.style.setProperty('--ane-beam-radius', `${parsePx(radius, 16, 0, 999)}px`);
     else this.style.removeProperty('--ane-beam-radius');
   }
 
   #radius(): number {
     const attr = this.getAttribute('radius');
-    if (attr !== null && attr !== '') return parseNumber(attr, 16, 0, 999);
+    if (attr !== null && attr !== '') return parsePx(attr, 16, 0, 999);
     const computed = parseFloat(getComputedStyle(this).borderTopLeftRadius);
     return Number.isFinite(computed) ? computed : 16;
   }
@@ -284,8 +288,7 @@ export class BeamBorderElement extends EffectElement {
       this.#drawStatic(ctx, path, target);
       return;
     }
-    const speed = this.speed;
-    // Fixed 16 ms substeps keep the spring stable on long frames.
+    // `deltaMs` is effect time (already scaled by `speed`). Fixed 16 ms substeps keep the spring stable on long frames.
     let remaining = Math.min(deltaMs, 100);
     while (remaining > 0) {
       const dt = Math.min(16, remaining);
@@ -296,11 +299,11 @@ export class BeamBorderElement extends EffectElement {
         this.#v += (k * loopDelta(this.#s, target, L) - c * this.#v) * dt;
         if (Math.abs(this.#v) > 0.02) this.#dir = Math.sign(this.#v);
       } else {
-        const cruise = CRUISE * L * speed * this.#dir;
+        const cruise = CRUISE * L * this.#dir;
         this.#v += (cruise - this.#v) * (1 - Math.exp(-dt / 220));
       }
       this.#s = wrap(this.#s + this.#v * dt, L);
-      if (this.#burst) this.#burst.t += dt * Math.max(speed, 0.25);
+      if (this.#burst) this.#burst.t += dt;
     }
 
     this.#clear(ctx);

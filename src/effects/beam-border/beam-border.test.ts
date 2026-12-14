@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getTickerStats } from '../../core/ticker';
-import { BeamBorderElement, mixRgb, parseCanvasColor } from './index';
+import { BeamBorderElement, mixRgb, parseCanvasColor, parsePx } from './index';
 
 function mount(attrs: Record<string, string> = {}, html = '<button>Go</button>'): BeamBorderElement {
   const el = document.createElement('ane-beam-border');
@@ -35,6 +35,15 @@ describe('<ane-beam-border>', () => {
     expect(el.style.getPropertyValue('--ane-beam-radius')).toBe('24px');
     el.removeAttribute('radius');
     expect(el.style.getPropertyValue('--ane-beam-radius')).toBe('');
+  });
+
+  it('accepts pixel attributes with or without a px unit', () => {
+    const el = mount({ radius: '30px' });
+    expect(el.style.getPropertyValue('--ane-beam-radius')).toBe('30px');
+    expect(parsePx('2.5px', 2, 0.5, 8)).toBe(2.5);
+    expect(parsePx(' 120 ', 0, 0, 2000)).toBe(120);
+    expect(parsePx('12em', 2, 0.5, 8)).toBe(2);
+    expect(parsePx(null, 2, 0.5, 8)).toBe(2);
   });
 
   it('animates without errors and cleans up when removed', () => {
