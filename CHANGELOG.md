@@ -6,6 +6,21 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `<ane-fog-glass>` (Fog Glass, UI FX): a hero background seen through a fogged-up window, in WebGL2.
+  The pointer (on hover, or while pressed with `wipe="drag"`; touch and pen while in contact) wipes the glass
+  clear and the scene comes through sharp; the fog condenses back over `regrow` seconds in uneven speckles. Under
+  fog only scattered light comes through: frost (`blur`), halos round bright lights and a milky veil in the `tint`
+  colour (`fog`). Wipe edges carry a wet rim that bends the view; condensation `beads` and `drips` are small lenses
+  with a glint, and drips gather under wipes and written letters and slide down in stops and starts, clearing
+  narrow trails. `write(text, options)` writes into the fog like a fingertip, `defog()` demists the pane from the
+  bottom up behind a wavy front and `fogUp()` fogs it again (all return promises); `wipeAt()` / `wipePath()` wipe
+  from your own events. `cleared` and the `ane-fog-reveal` event (at `threshold`) come from a CPU mirror of the fog,
+  with no GPU read-back. Default scene: a procedural city street at night (`color`, `accent`, `seed`), or any
+  CORS image via `src` / `alt`. Touch keeps vertical scrolling (`touch-action: pan-y`). Reduced motion: no drips and
+  instant transitions; wiping and the slow regrowth stay. Stops rendering once the fog has settled.
+
 ## [0.22.0] - 2026-12-14
 
 ### Added

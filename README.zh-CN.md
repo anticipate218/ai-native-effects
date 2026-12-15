@@ -164,6 +164,15 @@ AI Native Effects 专门为这些时刻提供小而可用于生产的组件。�
       <br><sub><a href="https://anticipate218.github.io/ai-native-effects/effects/beam-border.html">在线演示</a> · <a href="docs/zh-CN/effects/beam-border.md">文档</a> · <a href="src/effects/beam-border">源码</a></sub>
     </td>
   </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://anticipate218.github.io/ai-native-effects/effects/fog-glass.html"><img src="site/public/media/fog-glass.gif" alt="雾面玻璃" width="100%"></a>
+      <br><b><a href="https://anticipate218.github.io/ai-native-effects/effects/fog-glass.html">雾面玻璃</a></b> · <code>&lt;ane-fog-glass&gt;</code> · <sub>UI FX</sub>
+      <br><sub>透过起雾的窗户看到的首屏背景：擦开玻璃就能看清外面，雾气会慢慢重新凝结，雾里有细小水珠，擦痕边缘的水滴会流下来；还能在雾上写字，或像汽车除雾一样清空整块玻璃。</sub>
+      <br><sub><a href="https://anticipate218.github.io/ai-native-effects/effects/fog-glass.html">在线演示</a> · <a href="docs/zh-CN/effects/fog-glass.md">文档</a> · <a href="src/effects/fog-glass">源码</a></sub>
+    </td>
+    <td width="50%"></td>
+  </tr>
 </table>
 <!-- effects:end -->
 

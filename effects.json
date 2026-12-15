@@ -356,6 +356,24 @@
       "since": "0.22.0",
       "status": "stable",
       "preview": "<img src=\"./media/beam-border-thumb.png\" alt=\"\" loading=\"lazy\" style=\"width:100%;height:100%;object-fit:cover\">"
+    },
+    {
+      "id": "fog-glass",
+      "tag": "ane-fog-glass",
+      "title": "Fog Glass",
+      "titleZh": "雾面玻璃",
+      "series": "UI FX",
+      "summary": "A hero background seen through a fogged-up window: wipe the glass to see the scene sharply, the fog condenses back, beads of water sit in it and drips run down. Write words into the fog or demist the whole pane.",
+      "summaryZh": "透过起雾的窗户看到的首屏背景：擦开玻璃就能看清外面，雾气会慢慢重新凝结，雾里有细小水珠，擦痕边缘的水滴会流下来；还能在雾上写字，或像汽车除雾一样清空整块玻璃。",
+      "tech": [
+        "WebGL2",
+        "Canvas 2D",
+        "Web Component"
+      ],
+      "added": "2026-12-15",
+      "since": "0.23.0",
+      "status": "stable",
+      "preview": "<img src=\"./media/fog-glass-thumb.png\" alt=\"\" loading=\"lazy\" style=\"width:100%;height:100%;object-fit:cover\">"
     }
   ]
 }
