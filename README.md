@@ -168,6 +168,15 @@ AI Native Effects is a library of small, production-ready components built for e
       <br><sub><a href="https://anticipate218.github.io/ai-native-effects/effects/beam-border.html">Playground</a> · <a href="docs/effects/beam-border.md">Docs</a> · <a href="src/effects/beam-border">Source</a></sub>
     </td>
   </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://anticipate218.github.io/ai-native-effects/effects/fog-glass.html"><img src="site/public/media/fog-glass.gif" alt="Fog Glass" width="100%"></a>
+      <br><b><a href="https://anticipate218.github.io/ai-native-effects/effects/fog-glass.html">Fog Glass</a></b> · <code>&lt;ane-fog-glass&gt;</code> · <sub>UI FX</sub>
+      <br><sub>A hero background seen through a fogged-up window: wipe the glass to see the scene sharply, the fog condenses back, beads of water sit in it and drips run down. Write words into the fog or demist the whole pane.</sub>
+      <br><sub><a href="https://anticipate218.github.io/ai-native-effects/effects/fog-glass.html">Playground</a> · <a href="docs/effects/fog-glass.md">Docs</a> · <a href="src/effects/fog-glass">Source</a></sub>
+    </td>
+    <td width="50%"></td>
+  </tr>
 </table>
 <!-- effects:end -->
 
