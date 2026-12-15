@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Fog Glass · AI Native Effects</title>
+    <meta name="description" content="A hero background seen through a fogged-up window: wipe the glass to see the scene, the fog condenses back, beads of water sit in it and drips run down. Write words into the fog, or demist the whole pane. Web Component, WebGL2." />
+    <meta property="og:title" content="Fog Glass · AI Native Effects" />
+    <meta property="og:image" content="https://anticipate218.github.io/ai-native-effects/media/fog-glass.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#070914" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../shared/site.css" />
+    <style>
+      .viewport.bleed.fg-stage { padding: 0; overflow: hidden; }
+      #effect { min-height: 440px; }
+      .fg-copy { position: absolute; left: 26px; right: 26px; bottom: 24px; color: #f4f1ec; pointer-events: none; text-shadow: 0 2px 18px rgba(0, 0, 0, 0.45); }
+      .fg-copy b { display: block; font: 400 clamp(30px, 5vw, 48px) / 1 Georgia, 'Times New Roman', serif; letter-spacing: -0.02em; }
+      .fg-copy b i { font-style: italic; color: #ffe2b8; }
+      .fg-copy span { display: inline-block; margin-top: 8px; font-size: 14px; opacity: 0.85; }
+      .fg-write { display: flex; gap: 8px; }
+      .fg-write input { flex: 1; min-width: 0; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--line, rgba(255, 255, 255, 0.16)); background: rgba(255, 255, 255, 0.04); color: inherit; font: inherit; }
+    </style>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="logo" href="../">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 7V3.5" stroke="#b9a8ff" stroke-width="2" stroke-linecap="round" /><circle cx="16" cy="3.5" r="2.2" fill="#5ef2ff" /><rect x="3" y="7" width="26" height="22" rx="9" fill="#8f75ff" /><rect x="7" y="11" width="18" height="13" rx="6" fill="#0b0e24" /><rect x="11" y="14" width="3" height="6" rx="1.5" fill="#5ef2ff" /><rect x="18" y="14" width="3" height="6" rx="1.5" fill="#5ef2ff" /></svg>
+          AI Native Effects
+        </a>
+        <nav class="nav" aria-label="Main">
+          <a href="../#effects">Effects</a>
+          <a class="hide-sm" href="https://github.com/anticipate218/ai-native-effects/blob/main/docs/zh-CN/effects/fog-glass.md" lang="zh-CN">中文文档</a>
+          <a href="https://github.com/anticipate218/ai-native-effects">GitHub</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main" class="wrap">
+      <div class="pg-head">
+        <div class="crumbs"><a href="../">Effects</a> / UI FX</div>
+        <h1>Fog Glass</h1>
+        <p class="lead">
+          A hero background seen through a fogged-up window. Wipe the glass with the pointer or a finger and the scene
+          comes through sharp; the fog slowly condenses back, beads of water sit in it and drips run down from the wiped
+          edges. Write a word into the fog, or demist the whole pane like a windscreen. Your own content stays on top.
+        </p>
+      </div>
+
+      <div class="pg">
+        <div class="panel viewport bleed fg-stage" id="viewport">
+          <ane-fog-glass id="effect">
+            <div class="fg-copy"><b>Cold outside. <i>Warm in here.</i></b><span>Move the pointer (or drag a finger) to wipe the glass.</span></div>
+          </ane-fog-glass>
+        </div>
+        <aside class="panel controls" aria-label="Controls">
+          <div id="controls" style="display: grid; gap: 18px"></div>
+          <div class="control">
+            <span class="label">Try it</span>
+            <form class="fg-write" id="write-form">
+              <input id="write-text" value="hello" maxlength="24" aria-label="Text to write in the fog" />
+              <button type="submit" class="btn small primary">Write</button>
+            </form>
+            <div class="actions">
+              <button type="button" class="btn small" id="defog">Demist</button>
+              <button type="button" class="btn small" id="fogup">Fog up</button>
+            </div>
+          </div>
+          <p class="crumbs" id="event-log" aria-live="polite">Cleared: <span id="cleared">0</span>% · listening for <code>ane-fog-reveal</code>…</p>
+        </aside>
+        <div class="panel code" id="code"></div>
+      </div>
+
+      <section class="api" aria-labelledby="api-title">
+        <h2 id="api-title">API</h2>
+        <h3>Attributes</h3>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Attributes table">
+          <table>
+            <thead><tr><th scope="col">Attribute</th><th scope="col">Values</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead>
+            <tbody>
+              <tr><td><code>src</code>, <code>alt</code></td><td>URL, text</td><td>procedural city</td><td>The scene behind the glass (CORS-enabled image) and its description. Without <code>alt</code> the glass is decorative.</td></tr>
+              <tr><td><code>fog</code>, <code>tint</code></td><td><code>0</code>–<code>1</code>, colour</td><td><code>0.92</code>, <code>#cfd9e6</code></td><td>How milky the fog is, and its colour.</td></tr>
+              <tr><td><code>blur</code></td><td><code>2</code>–<code>60</code> (px)</td><td><code>18</code></td><td>Frost blur.</td></tr>
+              <tr><td><code>brush</code>, <code>wipe</code></td><td><code>8</code>–<code>160</code> (px), <code>hover</code> <code>drag</code></td><td><code>34</code>, <code>hover</code></td><td>Wipe radius; whether a mouse wipes on hover or only while pressed (touch and pen always drag).</td></tr>
+              <tr><td><code>regrow</code></td><td><code>0</code>–<code>120</code> (s)</td><td><code>7</code></td><td>Time for a wipe to fog over again; <code>0</code> keeps wipes clear.</td></tr>
+              <tr><td><code>drips</code>, <code>beads</code></td><td><code>0</code>–<code>1</code></td><td><code>0.5</code>, <code>0.6</code></td><td>How often drips run from wiped edges; condensation beads in the fog.</td></tr>
+              <tr><td><code>color</code>, <code>accent</code></td><td>colours</td><td><code>#ffb347</code>, <code>#4fd1ff</code></td><td>Warm and cool lights of the procedural scene.</td></tr>
+              <tr><td><code>threshold</code></td><td><code>0.05</code>–<code>1</code></td><td><code>0.5</code></td><td>Cleared fraction that fires <code>ane-fog-reveal</code>.</td></tr>
+              <tr><td><code>quality</code>, <code>seed</code>, <code>speed</code>, <code>motion</code></td><td></td><td><code>1</code>, <code>5</code>, <code>1</code>, <code>auto</code></td><td>Render scale (adaptive), scene seed, time scale of regrowth and drips, reduced motion (no drips, instant transitions).</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>JavaScript</h3>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="JavaScript API table">
+          <table>
+            <thead><tr><th scope="col">Member</th><th scope="col">Description</th></tr></thead>
+            <tbody>
+              <tr><td><code>write(text, options?)</code></td><td>Writes text into the fog like a fingertip, left to right. Options: <code>x</code>, <code>y</code>, <code>size</code>, <code>font</code>, <code>align</code>, <code>duration</code>. Resolves when written.</td></tr>
+              <tr><td><code>defog(ms?)</code>, <code>fogUp(ms?)</code></td><td>Demist the whole pane from the bottom up, or fog it again. Both return promises.</td></tr>
+              <tr><td><code>wipeAt(x, y, r?)</code>, <code>wipePath(points, r?)</code></td><td>Wipe from your own events (element CSS px).</td></tr>
+              <tr><td><code>cleared</code>, <code>webgl</code></td><td>Fraction of the glass that is clear (0–1); whether WebGL2 runs (otherwise a blurred, static fallback shows).</td></tr>
+              <tr><td><code>ane-fog-reveal</code></td><td>Event: the cleared fraction reached <code>threshold</code>. <code>detail.cleared</code> holds it.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>Preview media</h3>
+        <div class="downloads">
+          <a class="btn small" href="../media/fog-glass.gif">GIF</a>
+          <a class="btn small" href="../media/fog-glass.mp4">MP4</a>
+          <a class="btn small" href="../media/fog-glass.png">Poster PNG</a>
+          <a class="btn small" href="https://github.com/anticipate218/ai-native-effects/blob/main/docs/effects/fog-glass.md">Full docs</a>
+        </div>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <div class="wrap">
+        <span>MIT License · © 2026 anticipate218</span>
+        <span><a href="https://github.com/anticipate218/ai-native-effects/tree/main/src/effects/fog-glass">View source</a></span>
+      </div>
+    </footer>
+    <script type="module" src="./fog-glass.ts"></script>
+  </body>
+</html>
