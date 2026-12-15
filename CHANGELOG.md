@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.23.0] - 2026-12-15
+
 ### Added
 
 - `<ane-fog-glass>` (Fog Glass, UI FX): a hero background seen through a fogged-up window, in WebGL2.
@@ -20,6 +22,10 @@ All notable changes to this project are documented here. The format follows
   with no GPU read-back. Default scene: a procedural city street at night (`color`, `accent`, `seed`), or any
   CORS image via `src` / `alt`. Touch keeps vertical scrolling (`touch-action: pan-y`). Reduced motion: no drips and
   instant transitions; wiping and the slow regrowth stay. Stops rendering once the fog has settled.
+
+### Fixed
+
+- Gallery: the "On the workbench" list no longer shows Glass Tabs, which shipped in 0.17.0.
 
 ## [0.22.0] - 2026-12-14
 
