@@ -829,3 +829,78 @@ test('beam border glow never adds page overflow, even against the viewport edge'
   expect(overflow.reach).toBeGreaterThan(40);
   expect(overflow.page).toBeLessThanOrEqual(0);
 });
+
+type FogGlass = HTMLElement & {
+  webgl: boolean;
+  cleared: number;
+  dripCount: number;
+  write(text: string, options?: { duration?: number }): Promise<void>;
+  defog(ms?: number): Promise<void>;
+  fogUp(ms?: number): Promise<void>;
+};
+
+test('fog glass wipes under the pointer, drips, fogs back, writes, demists with an event and fogs up', async ({ page }) => {
+  const errors = collectErrors(page);
+  await page.goto('effects/fog-glass.html');
+  const el = page.locator('#effect');
+  await el.scrollIntoViewIfNeeded();
+  expect(await el.evaluate((n) => (n as FogGlass).webgl)).toBe(true);
+  // The playground greets with a written word; wait for it, then start from a fully fogged pane.
+  await expect.poll(() => el.evaluate((n) => (n as FogGlass).cleared), { timeout: 5000 }).toBeGreaterThan(0);
+  await page.waitForTimeout(1600);
+  await el.evaluate((n) => (n as FogGlass).fogUp(10));
+  expect(await el.evaluate((n) => (n as FogGlass).cleared)).toBeLessThan(0.01);
+
+  // Hover-wipe a band across the lower half.
+  const box = (await el.boundingBox())!;
+  for (let i = 0; i <= 14; i++) await page.mouse.move(box.x + box.width * (0.1 + i * 0.055), box.y + box.height * 0.72);
+  await expect.poll(() => el.evaluate((n) => (n as FogGlass).cleared)).toBeGreaterThan(0.04);
+  await expect.poll(() => el.evaluate((n) => (n as FogGlass).dripCount), { timeout: 5000 }).toBeGreaterThan(0);
+
+  // The fog condenses back by itself.
+  await page.mouse.move(0, 0);
+  await el.evaluate((n) => n.setAttribute('regrow', '0.5'));
+  await expect.poll(() => el.evaluate((n) => (n as FogGlass).cleared), { timeout: 5000 }).toBeLessThan(0.01);
+  await el.evaluate((n) => n.setAttribute('regrow', '7'));
+
+  // write() clears the letters while it writes.
+  const written = await el.evaluate(async (n) => {
+    await (n as FogGlass).write('hi', { duration: 300 });
+    return (n as FogGlass).cleared;
+  });
+  expect(written).toBeGreaterThan(0.004);
+
+  // Demisting clears the pane and fires the reveal event once.
+  const fired = el.evaluate((n) => new Promise<number>((resolve) => n.addEventListener('ane-fog-reveal', (e) => resolve((e as CustomEvent<{ cleared: number }>).detail.cleared), { once: true })));
+  await el.evaluate((n) => (n as FogGlass).defog(400));
+  expect(await fired).toBeGreaterThanOrEqual(0.5);
+  expect(await el.evaluate((n) => (n as FogGlass).cleared)).toBeGreaterThan(0.95);
+  await expect(page.locator('#event-log')).toContainText('ane-fog-reveal');
+  await el.evaluate((n) => (n as FogGlass).fogUp(300));
+  expect(await el.evaluate((n) => (n as FogGlass).cleared)).toBeLessThan(0.01);
+  expect(await el.evaluate((n) => (n as FogGlass).dripCount)).toBe(0);
+
+  await page.getByLabel('Brush').fill('60');
+  await expect(page.locator('#code-snippet')).toContainText('brush="60"');
+  await page.getByRole('button', { name: 'drag' }).click();
+  await expect(el).toHaveAttribute('wipe', 'drag');
+  expect(errors).toEqual([]);
+});
+
+test('fog glass still wipes under reduced motion, but never drips and transitions instantly', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('effects/fog-glass.html');
+  const el = page.locator('#effect');
+  await el.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(300);
+  await el.evaluate((n) => (n as FogGlass).fogUp());
+  const box = (await el.boundingBox())!;
+  for (let i = 0; i <= 14; i++) await page.mouse.move(box.x + box.width * (0.1 + i * 0.055), box.y + box.height * 0.72);
+  await expect.poll(() => el.evaluate((n) => (n as FogGlass).cleared)).toBeGreaterThan(0.04);
+  await page.waitForTimeout(2500);
+  expect(await el.evaluate((n) => (n as FogGlass).dripCount)).toBe(0);
+  const t0 = Date.now();
+  await el.evaluate((n) => (n as FogGlass).defog(5000));
+  expect(Date.now() - t0).toBeLessThan(1500);
+  expect(await el.evaluate((n) => (n as FogGlass).cleared)).toBeGreaterThan(0.95);
+});
