@@ -6,6 +6,22 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.24.0] - 2026-12-16
+
+### Added
+
+- `<ane-exploded-stack>` (Exploded Stack, UI FX): an interface that comes apart into its layers, in CSS 3D.
+  Each child element is one layer of a real, interactive UI (bottom first). On `trigger="hover"` (pointer, keyboard
+  focus or a tap), `scroll` (scrubbed as the stack reaches the middle of the viewport) or `manual` (`exploded`,
+  `progress`, `explode()` / `collapse()` / `toggle()`, which resolve when settled) the stack turns to an
+  axonometric view (`tilt`, `twist`, `perspective`) and the layers lift apart by `gap`, peeling from the top and
+  landing bottom-up (`stagger`), each on a glass sheet (`sheets`) with a light sweep, above a dotted floor (`floor`).
+  Leader-line callouts (`callouts`, from `data-label` / `data-note` / `data-anchor`) stay pinned to the layers;
+  hovering, focusing or clicking one, or `inspect(i)`, lifts and outlines that layer and dims the rest. The pointer
+  turns the exploded view (`parallax`). Every layer's `matrix3d()` is computed in JS and the exploded pose is fitted
+  to the element across the whole parallax range; flat, the layers get plain 2D transforms, so the UI is pixel-exact
+  and crisp. Events: `ane-stack-change`, `ane-stack-inspect`. Reduced motion: instant switches, no parallax or float.
+
 ## [0.23.0] - 2026-12-15
 
 ### Added

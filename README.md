@@ -175,7 +175,12 @@ AI Native Effects is a library of small, production-ready components built for e
       <br><sub>A hero background seen through a fogged-up window: wipe the glass to see the scene sharply, the fog condenses back, beads of water sit in it and drips run down. Write words into the fog or demist the whole pane.</sub>
       <br><sub><a href="https://anticipate218.github.io/ai-native-effects/effects/fog-glass.html">Playground</a> · <a href="docs/effects/fog-glass.md">Docs</a> · <a href="src/effects/fog-glass">Source</a></sub>
     </td>
-    <td width="50%"></td>
+    <td width="50%" valign="top">
+      <a href="https://anticipate218.github.io/ai-native-effects/effects/exploded-stack.html"><img src="site/public/media/exploded-stack.gif" alt="Exploded Stack" width="100%"></a>
+      <br><b><a href="https://anticipate218.github.io/ai-native-effects/effects/exploded-stack.html">Exploded Stack</a></b> · <code>&lt;ane-exploded-stack&gt;</code> · <sub>UI FX</sub>
+      <br><sub>An interface that comes apart into its layers: on hover, scroll or command the UI turns to an axonometric view and its layers lift apart with glass sheets, a light sweep and leader-line callouts. Hover a callout to inspect a layer; leave and it locks back together, pixel for pixel.</sub>
+      <br><sub><a href="https://anticipate218.github.io/ai-native-effects/effects/exploded-stack.html">Playground</a> · <a href="docs/effects/exploded-stack.md">Docs</a> · <a href="src/effects/exploded-stack">Source</a></sub>
+    </td>
   </tr>
 </table>
 <!-- effects:end -->

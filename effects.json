@@ -374,6 +374,24 @@
       "since": "0.23.0",
       "status": "stable",
       "preview": "<img src=\"./media/fog-glass-thumb.png\" alt=\"\" loading=\"lazy\" style=\"width:100%;height:100%;object-fit:cover\">"
+    },
+    {
+      "id": "exploded-stack",
+      "tag": "ane-exploded-stack",
+      "title": "Exploded Stack",
+      "titleZh": "图层爆炸视图",
+      "series": "UI FX",
+      "summary": "An interface that comes apart into its layers: on hover, scroll or command the UI turns to an axonometric view and its layers lift apart with glass sheets, a light sweep and leader-line callouts. Hover a callout to inspect a layer; leave and it locks back together, pixel for pixel.",
+      "summaryZh": "把一个界面拆成多层来展示：悬停、滚动或调用接口时，界面转到轴测视角，各层带着玻璃片、扫光和引线标注依次分开；悬停标注可检视某一层，移开后严丝合缝地合回原样。",
+      "tech": [
+        "CSS 3D",
+        "Canvas 2D",
+        "Web Component"
+      ],
+      "added": "2026-12-16",
+      "since": "0.24.0",
+      "status": "stable",
+      "preview": "<img src=\"./media/exploded-stack-thumb.png\" alt=\"\" loading=\"lazy\" style=\"width:100%;height:100%;object-fit:cover\">"
     }
   ]
 }
