@@ -904,3 +904,124 @@ test('fog glass still wipes under reduced motion, but never drips and transition
   expect(Date.now() - t0).toBeLessThan(1500);
   expect(await el.evaluate((n) => (n as FogGlass).cleared)).toBeGreaterThan(0.95);
 });
+
+type Stack = HTMLElement & {
+  progress: number;
+  exploded: boolean;
+  moving: boolean;
+  inspected: number;
+  layers: HTMLElement[];
+  explode(): Promise<void>;
+  collapse(): Promise<void>;
+  inspect(index?: number): void;
+};
+
+test('exploded stack comes apart on hover, inspects from its callouts and locks back pixel for pixel', async ({ page }) => {
+  const errors = collectErrors(page);
+  await page.goto('effects/exploded-stack.html');
+  const el = page.locator('#effect');
+  await el.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(300);
+  const state = () => el.evaluate((n) => ({ progress: (n as Stack).progress, moving: (n as Stack).moving, inspected: (n as Stack).inspected, exploded: (n as Stack).exploded }));
+  const transforms = () => el.evaluate((n) => (n as Stack).layers.map((layer) => layer.style.transform));
+  await expect(el).toHaveAttribute('aria-roledescription', 'exploded view');
+  const flat = await transforms();
+  expect(flat).toHaveLength(4);
+  expect(flat.every((t) => !t.includes('matrix3d'))).toBe(true);
+
+  // Hover: the stack turns, the layers lift apart and the callouts appear.
+  const box = (await el.boundingBox())!;
+  await page.mouse.move(box.x + box.width * 0.4, box.y + box.height * 0.5);
+  await expect.poll(async () => (await state()).progress, { timeout: 5000 }).toBe(1);
+  await expect(page.locator('#event-log')).toContainText('exploded');
+  expect((await transforms()).every((t) => t.startsWith('matrix3d('))).toBe(true);
+  const data = page.getByRole('button', { name: /^02 Data/ });
+  await expect(data).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+
+  // Higher layers sit higher on screen, evenly spaced.
+  const anchors = await el.evaluate((n) =>
+    (n as Stack).layers.map((layer) => {
+      const r = layer.getBoundingClientRect();
+      return r.top + r.height / 2;
+    }),
+  );
+  for (let i = 1; i < anchors.length; i++) expect(anchors[i]!).toBeLessThan(anchors[i - 1]!);
+
+  // Hover a callout: its layer is inspected and the rest dim.
+  await data.hover();
+  await expect.poll(async () => (await state()).inspected).toBe(1);
+  await expect(page.locator('#event-log')).toContainText('layer 2: Data');
+  await expect.poll(() => el.evaluate((n) => Number((n as Stack).layers[3]!.style.opacity || 1))).toBeLessThan(0.6);
+
+  // Leave: everything returns to exactly where it was.
+  await page.mouse.move(2, 2);
+  await expect.poll(async () => (await state()).progress, { timeout: 5000 }).toBe(0);
+  await expect.poll(async () => (await state()).moving).toBe(false);
+  expect(await transforms()).toEqual(flat);
+  expect(await el.evaluate((n) => (n as Stack).layers.map((layer) => layer.style.opacity))).toEqual(['', '', '', '']);
+  await expect(data).toBeHidden();
+
+  // Keyboard: focusing the stack explodes it, Tab reaches the callouts, leaving collapses it.
+  await el.focus();
+  await expect.poll(async () => (await state()).exploded).toBe(true);
+  await page.keyboard.press('Tab');
+  await expect.poll(async () => (await state()).inspected).toBe(0);
+  await page.locator('#toggle').focus();
+  await expect.poll(async () => (await state()).progress, { timeout: 5000 }).toBe(0);
+
+  // Manual trigger: the Explode button and the snippet.
+  await page.getByRole('button', { name: 'manual', exact: true }).click();
+  await expect(el).toHaveAttribute('trigger', 'manual');
+  expect(await el.getAttribute('tabindex')).toBeNull();
+  await page.locator('#toggle').click();
+  await expect(page.locator('#toggle')).toHaveAttribute('aria-pressed', 'true');
+  await expect.poll(async () => (await state()).progress, { timeout: 5000 }).toBe(1);
+  await page.locator('#inspect').click();
+  await expect.poll(async () => (await state()).inspected).toBe(1);
+  await expect(page.locator('#code-snippet')).toContainText('trigger="manual"');
+  expect(errors).toEqual([]);
+});
+
+test('exploded stack scrubs with the scroll position in scroll mode', async ({ page }) => {
+  await page.goto('effects/exploded-stack.html');
+  const el = page.locator('#effect');
+  await page.getByRole('button', { name: 'scroll', exact: true }).click();
+  await el.evaluate(() => {
+    const spacer = document.createElement('div');
+    spacer.style.height = '1600px';
+    document.querySelector('main')!.prepend(spacer);
+    const after = document.createElement('div');
+    after.style.height = '1600px';
+    document.querySelector('main')!.append(after);
+  });
+  // Centre just above the bottom edge: still flat.
+  await el.evaluate((n) => {
+    const r = n.getBoundingClientRect();
+    window.scrollBy({ top: r.top + r.height / 2 - innerHeight * 0.97, behavior: 'instant' });
+  });
+  await expect.poll(() => el.evaluate((n) => (n as Stack).progress), { timeout: 5000 }).toBeLessThan(0.02);
+  // Centred in the viewport: fully apart.
+  await el.evaluate((n) => n.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await expect.poll(() => el.evaluate((n) => (n as Stack).progress), { timeout: 5000 }).toBeGreaterThan(0.98);
+});
+
+test('exploded stack switches instantly and keeps still under reduced motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('effects/exploded-stack.html');
+  const el = page.locator('#effect');
+  await el.scrollIntoViewIfNeeded();
+  await page.getByRole('button', { name: 'manual', exact: true }).click();
+  await page.locator('#toggle').click();
+  expect(await el.evaluate((n) => (n as Stack).progress)).toBe(1);
+  // No float, no parallax: the layers hold still.
+  const before = await el.evaluate((n) => (n as Stack).layers.map((layer) => layer.style.transform));
+  const box = (await el.boundingBox())!;
+  await page.mouse.move(box.x + box.width * 0.9, box.y + box.height * 0.2);
+  await page.waitForTimeout(600);
+  expect(await el.evaluate((n) => (n as Stack).layers.map((layer) => layer.style.transform))).toEqual(before);
+  await el.evaluate((n) => (n as Stack).inspect(2));
+  expect(await el.evaluate((n) => Number((n as Stack).layers[0]!.style.opacity))).toBeLessThan(0.6);
+  await page.locator('#toggle').click();
+  expect(await el.evaluate((n) => (n as Stack).progress)).toBe(0);
+});
