@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Exploded Stack · AI Native Effects</title>
+    <meta name="description" content="An interface that comes apart into its layers: on hover, scroll or command the UI turns to an axonometric view, its layers lift apart with glass sheets, a light sweep and leader-line callouts, and lock back together pixel for pixel. Web Component, CSS 3D, zero dependencies." />
+    <meta property="og:title" content="Exploded Stack · AI Native Effects" />
+    <meta property="og:image" content="https://anticipate218.github.io/ai-native-effects/media/exploded-stack.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#070914" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../shared/site.css" />
+    <style>
+      .viewport.es-stage { display: block; padding: 0; min-height: 0; }
+      .viewport.es-stage .viewport-tools { top: auto; bottom: 12px; left: 12px; right: auto; z-index: 2; }
+      #effect { --ane-size: 470px; }
+      .viewport[data-bg='light'] #effect { --ane-stack-ink: #1c1f3a; --ane-stack-sheet: #5a62b8; --ane-stack-accent: #5b45e0; }
+      .es-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+      @media (max-width: 640px) {
+        #effect { --ane-size: 380px; }
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="logo" href="../">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 7V3.5" stroke="#b9a8ff" stroke-width="2" stroke-linecap="round" /><circle cx="16" cy="3.5" r="2.2" fill="#5ef2ff" /><rect x="3" y="7" width="26" height="22" rx="9" fill="#8f75ff" /><rect x="7" y="11" width="18" height="13" rx="6" fill="#0b0e24" /><rect x="11" y="14" width="3" height="6" rx="1.5" fill="#5ef2ff" /><rect x="18" y="14" width="3" height="6" rx="1.5" fill="#5ef2ff" /></svg>
+          AI Native Effects
+        </a>
+        <nav class="nav" aria-label="Main">
+          <a href="../#effects">Effects</a>
+          <a class="hide-sm" href="https://github.com/anticipate218/ai-native-effects/blob/main/docs/zh-CN/effects/exploded-stack.md" lang="zh-CN">中文文档</a>
+          <a href="https://github.com/anticipate218/ai-native-effects">GitHub</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main" class="wrap">
+      <div class="pg-head">
+        <div class="crumbs"><a href="../">Effects</a> / UI FX</div>
+        <h1>Exploded Stack</h1>
+        <p class="lead">
+          An interface that comes apart into its layers. Each child element is one layer of a real, interactive UI; on hover,
+          scroll or command the stack turns to an axonometric view and the layers lift apart, peeling from the top, with glass
+          sheets, a light sweep and leader-line callouts. Hover a callout to inspect its layer; leave and every pixel locks back
+          where it was.
+        </p>
+      </div>
+
+      <div class="pg">
+        <div class="panel viewport es-stage" id="viewport" data-bg="dark">
+          <ane-exploded-stack id="effect" class="sx" layer-width="420" layer-height="272" label="Analytics dashboard, layer by layer"></ane-exploded-stack>
+          <div class="viewport-tools" role="group" aria-label="Preview background">
+            <button type="button" class="btn small" data-bg="dark" aria-pressed="true">Dark</button>
+            <button type="button" class="btn small" data-bg="light" aria-pressed="false">Light</button>
+            <button type="button" class="btn small" data-bg="checker" aria-pressed="false">Grid</button>
+          </div>
+        </div>
+        <aside class="panel controls" aria-label="Controls">
+          <div id="controls" style="display: grid; gap: 18px"></div>
+          <div class="control">
+            <span class="label">Try it</span>
+            <div class="es-actions">
+              <button type="button" class="btn small primary" id="toggle" aria-pressed="false">Explode</button>
+              <button type="button" class="btn small" id="inspect" aria-pressed="false">Inspect the chart</button>
+            </div>
+          </div>
+          <p class="crumbs" id="event-log" aria-live="polite">Hover the dashboard, focus it with Tab, or tap it. Listening for <code>ane-stack-change</code>…</p>
+        </aside>
+        <div class="panel code" id="code"></div>
+      </div>
+
+      <section class="api" aria-labelledby="api-title">
+        <h2 id="api-title">API</h2>
+        <h3>Attributes</h3>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Attributes table">
+          <table>
+            <thead><tr><th scope="col">Attribute</th><th scope="col">Values</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead>
+            <tbody>
+              <tr><td><code>trigger</code></td><td><code>hover</code> <code>scroll</code> <code>manual</code></td><td><code>hover</code></td><td>Explode on pointer hover, keyboard focus or a tap; as the stack scrolls to the middle of the viewport (scrubbed with the scroll); or only from <code>exploded</code>, <code>progress</code> and the methods.</td></tr>
+              <tr><td><code>exploded</code>, <code>progress</code></td><td>boolean, <code>0</code>–<code>1</code></td><td></td><td>Explode with any trigger; or drive the stack yourself (overrides the trigger).</td></tr>
+              <tr><td><code>gap</code></td><td><code>0</code>–<code>400</code> (px)</td><td><code>80</code></td><td>Distance between layers when apart.</td></tr>
+              <tr><td><code>tilt</code>, <code>twist</code></td><td><code>0</code>–<code>80</code>, <code>-90</code>–<code>90</code> (degrees)</td><td><code>52</code>, <code>-30</code></td><td>Camera angle of the exploded view: tilt back, and rotation in the layer plane.</td></tr>
+              <tr><td><code>perspective</code>, <code>parallax</code></td><td>px, <code>0</code>–<code>20</code> (degrees)</td><td><code>1800</code>, <code>6</code></td><td>Perspective distance; how far the pointer turns the exploded view.</td></tr>
+              <tr><td><code>stagger</code></td><td><code>0</code>–<code>0.2</code></td><td><code>0.1</code></td><td>Delay between layers (share of the transition): they peel from the top and land bottom-up.</td></tr>
+              <tr><td><code>layer-width</code>, <code>layer-height</code></td><td>px</td><td>host size</td><td>Size of the layers; the flat UI is scaled down to fit narrower hosts.</td></tr>
+              <tr><td><code>callouts</code>, <code>sheets</code>, <code>floor</code></td><td><code>right</code> <code>left</code> <code>none</code>, <code>0</code>–<code>1</code>, <code>grid</code> <code>shadow</code> <code>none</code></td><td><code>right</code>, <code>1</code>, <code>grid</code></td><td>Leader-line labels (from each layer's <code>data-label</code> / <code>data-note</code>), glass sheets behind the layers, and the floor under the stack.</td></tr>
+              <tr><td><code>accent</code>, <code>label</code></td><td>colour, text</td><td><code>#8b7bff</code>, <code>Exploded view</code></td><td>Callout numbers, anchors and the inspected layer's outline; accessible name.</td></tr>
+              <tr><td><code>size</code>, <code>speed</code>, <code>motion</code></td><td>CSS length, <code>0</code>–<code>5</code>, <code>auto</code> <code>reduce</code> <code>full</code></td><td><code>440px</code>, <code>1</code>, <code>auto</code></td><td>Height; time scale (<code>0</code> switches instantly); reduced motion (instant switches, no parallax or float).</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>Layers and JavaScript</h3>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="JavaScript API table">
+          <table>
+            <thead><tr><th scope="col">Member</th><th scope="col">Description</th></tr></thead>
+            <tbody>
+              <tr><td>children</td><td>Each child element is one layer, bottom first, sized to the layer box. <code>data-label</code> and <code>data-note</code> fill its callout; <code>data-anchor="x y"</code> (fractions) sets where its leader line starts.</td></tr>
+              <tr><td><code>explode()</code>, <code>collapse()</code>, <code>toggle()</code></td><td>Set or clear <code>exploded</code>; the promise resolves when the stack has settled.</td></tr>
+              <tr><td><code>inspect(index?)</code>, <code>inspected</code></td><td>Lift and outline one layer and dim the rest (<code>-1</code> or no argument clears). Hovering or focusing a callout does the same.</td></tr>
+              <tr><td><code>progress</code>, <code>exploded</code>, <code>moving</code>, <code>layers</code></td><td>Animated progress (0–1), target state, whether it is still moving, the layer elements.</td></tr>
+              <tr><td><code>ane-stack-change</code>, <code>ane-stack-inspect</code></td><td>Events: <code>detail.exploded</code> when the stack starts to explode or collapse; <code>detail.index</code> when the inspected layer changes.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>Preview media</h3>
+        <div class="downloads">
+          <a class="btn small" href="../media/exploded-stack.gif">GIF</a>
+          <a class="btn small" href="../media/exploded-stack.mp4">MP4</a>
+          <a class="btn small" href="../media/exploded-stack.png">Poster PNG</a>
+          <a class="btn small" href="https://github.com/anticipate218/ai-native-effects/blob/main/docs/effects/exploded-stack.md">Full docs</a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <span>MIT License · © 2026 anticipate218</span>
+        <span><a href="https://github.com/anticipate218/ai-native-effects/tree/main/src/effects/exploded-stack">View source</a></span>
+      </div>
+    </footer>
+    <script type="module" src="./exploded-stack.ts"></script>
+  </body>
+</html>
