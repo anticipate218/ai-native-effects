@@ -93,7 +93,10 @@ try {
     const clip = { x: box.x, y: box.y, width: scene.width, height: scene.height };
 
     const now = await page.evaluate(() => Date.now());
-    await page.clock.pauseAt(now + 1000);
+    // Playwright fires fake animation frames on a 16 ms grid of absolute clock time. Start the scene on
+    // that grid so its timers, the animation frames and the screenshots keep the same phase on every run
+    // (otherwise the phase depends on how long the page took to load and recordings differ slightly).
+    await page.clock.pauseAt(Math.ceil((now + 1000) / 16) * 16);
     await page.evaluate(() => window.__startScene?.());
 
     if (shots.length) {
