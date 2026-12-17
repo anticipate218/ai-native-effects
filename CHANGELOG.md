@@ -6,6 +6,32 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.25.0] - 2026-12-17
+
+### Added
+
+- `<ane-caustics>` (Caustics, UI FX): sunlit water seen from above, in WebGL2. A swell of seven wave trains
+  (`waves`, `scale`, `seed`; it repeats exactly every 10 s, so it loops seamlessly) focuses the sunlight into a
+  web of caustics on the floor: a dense mesh of light is refracted through the surface and every triangle adds
+  its exact area ratio to a light texture, so converging light draws bright lines (`depth` sets how sharp,
+  `light` how strong). The floor, painted once with Canvas 2D, is a mosaic of tiles with a tone of their own
+  (`tile`, `floor`) with optional lane lines ending in a T (`lanes`) and lettering laid in accent tiles
+  (`mark`, `accent`), or any CORS image (`src`, `alt`). It wobbles under the swell through view refraction,
+  and the water colour (`color`) is exact over flat water. Steep ripples glitter (`glints`). The pointer leaves a
+  wake and a click, tap or `drop(x, y, strength)` splashes rings, simulated on a damped wave-equation grid in
+  real time (`ripple`, `rain`, `rippling`); walls (`edges="walls"`) reflect them and cast a narrow, soft-edged
+  shadow, open water (`edges="open"`) lets them run out. The last faint ripples fade out instead of being cut
+  off. Touch keeps vertical scrolling (`touch-action: pan-y`). Reduced motion: still water, drawn once. The
+  first frame is drawn as soon as the element has a size; with a still swell it stops drawing once the ripples
+  settle. Without float render targets there are no ripples; without WebGL2 a tinted, painted floor shows.
+
+### Fixed
+
+- Recordings: `npm run capture` now starts each scene on the 16 ms grid on which Playwright's fake clock fires
+  animation frames, so the scene's timers, the frames and the screenshots keep the same phase on every run and
+  re-recording an effect reproduces it (before, the phase depended on page-load time and fast interactions such
+  as ripples came out slightly different each time).
+
 ## [0.24.0] - 2026-12-16
 
 ### Added
