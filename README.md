@@ -182,6 +182,15 @@ AI Native Effects is a library of small, production-ready components built for e
       <br><sub><a href="https://anticipate218.github.io/ai-native-effects/effects/exploded-stack.html">Playground</a> · <a href="docs/effects/exploded-stack.md">Docs</a> · <a href="src/effects/exploded-stack">Source</a></sub>
     </td>
   </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://anticipate218.github.io/ai-native-effects/effects/caustics.html"><img src="site/public/media/caustics.gif" alt="Caustics" width="100%"></a>
+      <br><b><a href="https://anticipate218.github.io/ai-native-effects/effects/caustics.html">Caustics</a></b> · <code>&lt;ane-caustics&gt;</code> · <sub>UI FX</sub>
+      <br><sub>Sunlit water seen from above: the moving surface focuses light into a web of caustics on a tiled pool floor, the tiles wobble and steep ripples glint. The pointer leaves a wake, a click splashes rings that bounce off the walls.</sub>
+      <br><sub><a href="https://anticipate218.github.io/ai-native-effects/effects/caustics.html">Playground</a> · <a href="docs/effects/caustics.md">Docs</a> · <a href="src/effects/caustics">Source</a></sub>
+    </td>
+    <td width="50%"></td>
+  </tr>
 </table>
 <!-- effects:end -->
 

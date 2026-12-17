@@ -30,3 +30,4 @@ export * from './effects/halftone-reveal';
 export * from './effects/beam-border';
 export * from './effects/fog-glass';
 export * from './effects/exploded-stack';
+export * from './effects/caustics';

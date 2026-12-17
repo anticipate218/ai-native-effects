@@ -392,6 +392,24 @@
       "since": "0.24.0",
       "status": "stable",
       "preview": "<img src=\"./media/exploded-stack-thumb.png\" alt=\"\" loading=\"lazy\" style=\"width:100%;height:100%;object-fit:cover\">"
+    },
+    {
+      "id": "caustics",
+      "tag": "ane-caustics",
+      "title": "Caustics",
+      "titleZh": "水波焦散",
+      "series": "UI FX",
+      "summary": "Sunlit water seen from above: the moving surface focuses light into a web of caustics on a tiled pool floor, the tiles wobble and steep ripples glint. The pointer leaves a wake, a click splashes rings that bounce off the walls.",
+      "summaryZh": "从上往下看一池阳光下的水：起伏的水面把阳光汇聚成池底马赛克上流动的焦散光网，瓷砖随水波晃动，陡峭的涟漪闪着阳光；指针划过留下尾迹，点击溅起一圈圈水波并在池壁间反弹。",
+      "tech": [
+        "WebGL2",
+        "Canvas 2D",
+        "Web Component"
+      ],
+      "added": "2026-12-17",
+      "since": "0.25.0",
+      "status": "stable",
+      "preview": "<img src=\"./media/caustics-thumb.png\" alt=\"\" loading=\"lazy\" style=\"width:100%;height:100%;object-fit:cover\">"
     }
   ]
 }

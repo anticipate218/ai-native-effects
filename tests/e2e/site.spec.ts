@@ -1025,3 +1025,95 @@ test('exploded stack switches instantly and keeps still under reduced motion', a
   await page.locator('#toggle').click();
   expect(await el.evaluate((n) => (n as Stack).progress)).toBe(0);
 });
+
+type Caustics = HTMLElement & {
+  webgl: boolean;
+  rippling: boolean;
+  frames: number;
+  reducedMotion: boolean;
+  drop(x: number, y: number, strength?: number): void;
+};
+
+test('caustics animates the swell, makes wakes and splashes that settle, then idles until disturbed', async ({ page }) => {
+  const errors = collectErrors(page);
+  await page.goto('effects/caustics.html');
+  const el = page.locator('#effect');
+  await el.scrollIntoViewIfNeeded();
+  expect(await el.evaluate((n) => (n as Caustics).webgl)).toBe(true);
+  const frames = () => el.evaluate((n) => (n as Caustics).frames);
+  const rippling = () => el.evaluate((n) => (n as Caustics).rippling);
+
+  // The swell keeps rendering on its own.
+  const f0 = await frames();
+  await expect.poll(frames).toBeGreaterThan(f0 + 5);
+  expect(await rippling()).toBe(false);
+
+  // Frozen swell (speed 0) and no ripples: the renderer stops drawing.
+  await page.getByLabel('Speed').fill('0');
+  await expect(el).toHaveAttribute('speed', '0');
+  // The slider sits low in the controls: bring the pool back before pointing at it.
+  await el.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(300);
+  const idle = await frames();
+  await page.waitForTimeout(400);
+  expect(await frames()).toBe(idle);
+
+  // A hover leaves a wake; the water moves again, then settles and idles once more.
+  const box = (await el.boundingBox())!;
+  for (let i = 0; i <= 12; i++) await page.mouse.move(box.x + box.width * (0.15 + i * 0.05), box.y + box.height * 0.4);
+  await expect.poll(rippling).toBe(true);
+  await expect.poll(frames).toBeGreaterThan(idle + 3);
+  await page.mouse.move(0, 0);
+  await expect.poll(rippling, { timeout: 15_000 }).toBe(false);
+  await page.waitForTimeout(300);
+  const settled = await frames();
+  await page.waitForTimeout(400);
+  expect(await frames()).toBe(settled);
+
+  // A click splashes; so does the API and the Splash button.
+  await el.scrollIntoViewIfNeeded();
+  const here = (await el.boundingBox())!;
+  await page.mouse.click(here.x + here.width * 0.5, here.y + here.height * 0.3);
+  await expect.poll(rippling).toBe(true);
+  await expect.poll(rippling, { timeout: 15_000 }).toBe(false);
+  await el.evaluate((n) => (n as Caustics).drop(120, 90, 1.5));
+  expect(await rippling()).toBe(true);
+  await page.locator('#splash').click();
+  await expect(page.locator('#state')).toHaveText('rippling');
+
+  // Controls write attributes and the snippet; "none" lettering removes the attribute.
+  await page.getByLabel('Depth (px)').fill('820');
+  await expect(page.locator('#code-snippet')).toContainText('depth="820"');
+  await page.getByLabel('Floor lettering').selectOption('LIDO');
+  await expect(el).toHaveAttribute('mark', 'LIDO');
+  await page.getByLabel('Floor lettering').selectOption('none');
+  await expect(el).not.toHaveAttribute('mark');
+  await page.locator('#shower').click();
+  await expect(el).toHaveAttribute('rain', '12');
+  await expect(page.locator('#shower')).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('#shower').click();
+  await expect(el).toHaveAttribute('rain', '0');
+  await page.getByRole('button', { name: 'open', exact: true }).click();
+  await expect(el).toHaveAttribute('edges', 'open');
+  expect(errors).toEqual([]);
+});
+
+test('caustics holds still under reduced motion: no swell, no ripples', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('effects/caustics.html');
+  const el = page.locator('#effect');
+  await el.scrollIntoViewIfNeeded();
+  expect(await el.evaluate((n) => (n as Caustics).webgl)).toBe(true);
+  // Attribute changes redraw once; rain itself must not move anything.
+  await el.evaluate((n) => n.setAttribute('rain', '20'));
+  await page.waitForTimeout(400);
+  const before = await el.evaluate((n) => (n as Caustics).frames);
+  expect(before).toBeGreaterThan(0); // drawn
+  const box = (await el.boundingBox())!;
+  for (let i = 0; i <= 12; i++) await page.mouse.move(box.x + box.width * (0.15 + i * 0.05), box.y + box.height * 0.4);
+  await page.mouse.click(box.x + box.width * 0.5, box.y + box.height * 0.3);
+  await el.evaluate((n) => (n as Caustics).drop(120, 90, 2));
+  await page.waitForTimeout(600);
+  expect(await el.evaluate((n) => (n as Caustics).rippling)).toBe(false);
+  expect(await el.evaluate((n) => (n as Caustics).frames)).toBe(before);
+});

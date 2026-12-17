@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Caustics · AI Native Effects</title>
+    <meta name="description" content="Sunlit water seen from above: light focused by the moving surface draws a web of caustics on a tiled pool floor, the tiles wobble, the pointer leaves a wake and a click splashes rings that bounce off the walls. Web Component, WebGL2." />
+    <meta property="og:title" content="Caustics · AI Native Effects" />
+    <meta property="og:image" content="https://anticipate218.github.io/ai-native-effects/media/caustics.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#070914" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../shared/site.css" />
+    <style>
+      .viewport.bleed.cs-stage { padding: 0; overflow: hidden; }
+      #effect { min-height: 440px; }
+      .cs-card { position: absolute; left: 18px; bottom: 18px; max-width: min(340px, calc(100% - 36px)); padding: 16px 18px; border-radius: 16px; background: rgba(247, 251, 251, 0.86); color: #10232e; box-shadow: 0 10px 30px -14px rgba(8, 40, 52, 0.55); backdrop-filter: blur(8px); }
+      .cs-card b { display: block; font: 400 clamp(28px, 4.4vw, 40px) / 1 Georgia, 'Times New Roman', serif; letter-spacing: -0.02em; }
+      .cs-card b i { color: #0b6d80; }
+      .cs-card span { display: block; margin-top: 8px; font-size: 14px; color: #2d434d; }
+      .cs-readout { font-variant-numeric: tabular-nums; }
+    </style>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="logo" href="../">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 7V3.5" stroke="#b9a8ff" stroke-width="2" stroke-linecap="round" /><circle cx="16" cy="3.5" r="2.2" fill="#5ef2ff" /><rect x="3" y="7" width="26" height="22" rx="9" fill="#8f75ff" /><rect x="7" y="11" width="18" height="13" rx="6" fill="#0b0e24" /><rect x="11" y="14" width="3" height="6" rx="1.5" fill="#5ef2ff" /><rect x="18" y="14" width="3" height="6" rx="1.5" fill="#5ef2ff" /></svg>
+          AI Native Effects
+        </a>
+        <nav class="nav" aria-label="Main">
+          <a href="../#effects">Effects</a>
+          <a class="hide-sm" href="https://github.com/anticipate218/ai-native-effects/blob/main/docs/zh-CN/effects/caustics.md" lang="zh-CN">中文文档</a>
+          <a href="https://github.com/anticipate218/ai-native-effects">GitHub</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main" class="wrap">
+      <div class="pg-head">
+        <div class="crumbs"><a href="../">Effects</a> / UI FX</div>
+        <h1>Caustics</h1>
+        <p class="lead">
+          Sunlit water seen from above. The moving surface focuses the light into a web of caustics on a tiled pool
+          floor, the tiles wobble under the swell and the steepest ripples glint. The pointer leaves a wake, a click
+          splashes rings that bounce off the walls. Your own content stays on top.
+        </p>
+      </div>
+
+      <div class="pg">
+        <div class="panel viewport bleed cs-stage" id="viewport">
+          <ane-caustics id="effect" lanes="2">
+            <div class="cs-card"><b>Dive <i>in.</i></b><span>Move the pointer over the water, click (or tap) to splash.</span></div>
+          </ane-caustics>
+        </div>
+        <aside class="panel controls" aria-label="Controls">
+          <div id="controls" style="display: grid; gap: 18px"></div>
+          <div class="control">
+            <span class="label">Try it</span>
+            <div class="actions">
+              <button type="button" class="btn small primary" id="splash">Splash</button>
+              <button type="button" class="btn small" id="shower" aria-pressed="false">Rain shower</button>
+            </div>
+          </div>
+          <p class="crumbs cs-readout" id="readout" aria-live="off">Water: <span id="state">still</span></p>
+        </aside>
+        <div class="panel code" id="code"></div>
+      </div>
+
+      <section class="api" aria-labelledby="api-title">
+        <h2 id="api-title">API</h2>
+        <h3>Attributes</h3>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Attributes table">
+          <table>
+            <thead><tr><th scope="col">Attribute</th><th scope="col">Values</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead>
+            <tbody>
+              <tr><td><code>color</code></td><td>colour</td><td><code>#4cc6d3</code></td><td>The water: exactly this colour over a white floor in flat light.</td></tr>
+              <tr><td><code>floor</code>, <code>accent</code></td><td>colours</td><td><code>#eef5f3</code>, <code>#173f63</code></td><td>Tiles, and the lane lines and lettering.</td></tr>
+              <tr><td><code>tile</code>, <code>lanes</code>, <code>mark</code></td><td><code>0</code> or <code>6</code>–<code>96</code> (px), <code>0</code>–<code>8</code>, text</td><td><code>26</code>, <code>0</code>, none</td><td>Mosaic tile size (<code>0</code>: plain floor), lane lines with a T at each end, and text laid into the floor in accent tiles.</td></tr>
+              <tr><td><code>depth</code></td><td><code>40</code>–<code>1200</code> (px)</td><td><code>640</code></td><td>Water depth: deeper water focuses the light into sharper lines.</td></tr>
+              <tr><td><code>light</code>, <code>glints</code></td><td><code>0</code>–<code>3</code>, <code>0</code>–<code>2</code></td><td><code>1</code>, <code>1</code></td><td>Caustics strength; sun glitter on steep ripples.</td></tr>
+              <tr><td><code>waves</code>, <code>scale</code></td><td><code>0</code>–<code>2</code>, <code>0.4</code>–<code>3</code></td><td><code>1</code>, <code>1</code></td><td>Ambient swell (<code>0</code>: still water) and the size of the waves and caustic cells.</td></tr>
+              <tr><td><code>ripple</code>, <code>rain</code></td><td><code>0</code>–<code>2</code>, <code>0</code>–<code>30</code> (drops/s)</td><td><code>1</code>, <code>0</code></td><td>Strength of pointer wakes and splashes (<code>0</code>: off); rain drops.</td></tr>
+              <tr><td><code>edges</code></td><td><code>walls</code> <code>open</code></td><td><code>walls</code></td><td>Walls cast a narrow shadow and reflect ripples; open water is lit to the edge.</td></tr>
+              <tr><td><code>src</code>, <code>alt</code></td><td>URL, text</td><td>tiles</td><td>An image on the floor instead of tiles (CORS-enabled), and its description. Without <code>alt</code> the water is decorative.</td></tr>
+              <tr><td><code>quality</code>, <code>seed</code>, <code>speed</code>, <code>motion</code></td><td></td><td><code>1</code>, <code>3</code>, <code>1</code>, <code>auto</code></td><td>Render scale (adaptive), wave seed, time scale of the swell and rain (your ripples run in real time), reduced motion (still water).</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>JavaScript</h3>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="JavaScript API table">
+          <table>
+            <thead><tr><th scope="col">Member</th><th scope="col">Description</th></tr></thead>
+            <tbody>
+              <tr><td><code>drop(x, y, strength?)</code></td><td>Splashes a drop at <code>(x, y)</code> in element CSS px; <code>strength</code> 0–3, default 1.</td></tr>
+              <tr><td><code>rippling</code></td><td><code>true</code> while ripples from the pointer, <code>drop()</code> or rain are still spreading.</td></tr>
+              <tr><td><code>webgl</code></td><td>Whether WebGL2 runs (otherwise a still, tinted floor shows).</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>Preview media</h3>
+        <div class="downloads">
+          <a class="btn small" href="../media/caustics.gif">GIF</a>
+          <a class="btn small" href="../media/caustics.mp4">MP4</a>
+          <a class="btn small" href="../media/caustics.png">Poster PNG</a>
+          <a class="btn small" href="https://github.com/anticipate218/ai-native-effects/blob/main/docs/effects/caustics.md">Full docs</a>
+        </div>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <div class="wrap">
+        <span>MIT License · © 2026 anticipate218</span>
+        <span><a href="https://github.com/anticipate218/ai-native-effects/tree/main/src/effects/caustics">View source</a></span>
+      </div>
+    </footer>
+    <script type="module" src="./caustics.ts"></script>
+  </body>
+</html>

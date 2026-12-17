@@ -178,6 +178,15 @@ AI Native Effects 专门为这些时刻提供小而可用于生产的组件。�
       <br><sub><a href="https://anticipate218.github.io/ai-native-effects/effects/exploded-stack.html">在线演示</a> · <a href="docs/zh-CN/effects/exploded-stack.md">文档</a> · <a href="src/effects/exploded-stack">源码</a></sub>
     </td>
   </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://anticipate218.github.io/ai-native-effects/effects/caustics.html"><img src="site/public/media/caustics.gif" alt="水波焦散" width="100%"></a>
+      <br><b><a href="https://anticipate218.github.io/ai-native-effects/effects/caustics.html">水波焦散</a></b> · <code>&lt;ane-caustics&gt;</code> · <sub>UI FX</sub>
+      <br><sub>从上往下看一池阳光下的水：起伏的水面把阳光汇聚成池底马赛克上流动的焦散光网，瓷砖随水波晃动，陡峭的涟漪闪着阳光；指针划过留下尾迹，点击溅起一圈圈水波并在池壁间反弹。</sub>
+      <br><sub><a href="https://anticipate218.github.io/ai-native-effects/effects/caustics.html">在线演示</a> · <a href="docs/zh-CN/effects/caustics.md">文档</a> · <a href="src/effects/caustics">源码</a></sub>
+    </td>
+    <td width="50%"></td>
+  </tr>
 </table>
 <!-- effects:end -->
 
