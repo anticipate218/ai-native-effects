@@ -410,6 +410,23 @@
       "since": "0.25.0",
       "status": "stable",
       "preview": "<img src=\"./media/caustics-thumb.png\" alt=\"\" loading=\"lazy\" style=\"width:100%;height:100%;object-fit:cover\">"
+    },
+    {
+      "id": "knit",
+      "tag": "ane-knit",
+      "title": "Knitwear",
+      "titleZh": "针织毛衣",
+      "series": "UI FX",
+      "summary": "Your words knitted into a wool sweater: stockinette stitches and Fair Isle yokes knit themselves row by row, the wool gives under the pointer and springs back, and a new text unravels the fabric down to the first changed row before knitting it back.",
+      "summaryZh": "把文字织进一件毛衣：平针针目和费尔岛花纹带一行行自己织出来，按下毛线会凹陷、拖拽后回弹；换文字时先拆到第一行要变的地方，再把新的几行织回去。",
+      "tech": [
+        "WebGL2",
+        "Web Component"
+      ],
+      "added": "2026-12-18",
+      "since": "0.26.0",
+      "status": "stable",
+      "preview": "<img src=\"./media/knit-thumb.png\" alt=\"\" loading=\"lazy\" style=\"width:100%;height:100%;object-fit:cover\">"
     }
   ]
 }

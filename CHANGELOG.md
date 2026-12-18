@@ -6,6 +6,25 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.26.0] - 2026-12-18
+
+### Added
+
+- `<ane-knit>` (Knitwear, UI FX): your words knitted into a wool sweater, in WebGL2. The text (`text`, `|` for new
+  lines) is knitted in a contrast yarn into stockinette fabric with a 5 × 7 pixel font, centred and as large as fits,
+  framed by Fair Isle yokes (the tallest that fits: pines and snowflakes, crosses and lozenges, zigzags, small
+  diamonds), scattered snowflakes or stripes (`motif`), in three yarns (`color`, `contrast`, `accent`). Every
+  stitch is a V of two legs of round, twisted, slightly fuzzy yarn (`fuzz`, `seed`) drawn live by one shader. The
+  panel knits itself row by row in carriage order when it scrolls into view (`duration`, `trigger="view"`), waits
+  for `knit()` (`trigger="manual"`) or starts finished (`trigger="instant"`); `progress` lets an app drive it like
+  a progress bar. A new text (attribute or `knit(text)`) unravels the fabric down to the first changed stitch in
+  knitting order and knits the new rows back on; if a long word needs finer stitches (`stitch` is the largest), the
+  whole panel is re-knitted at the new gauge. The wool dents under the pointer (stitches stretch apart while the
+  yarn keeps its thickness), a press deepens the dent and a drag pulls the fabric, which springs back with a
+  wobble (`give`). `unravel()`, `phase`, `knitted`, `chart` and the `ane-knit-done` event complete the API.
+  Reduced motion: the finished fabric at once, no dent. Draws only while something moves; without WebGL2 a flat
+  Canvas 2D drawing of the finished fabric shows.
+
 ## [0.25.0] - 2026-12-17
 
 ### Added
