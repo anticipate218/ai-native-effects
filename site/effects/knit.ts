@@ -9,6 +9,7 @@ const state = document.getElementById('state')!;
 const form = document.getElementById('text-form') as HTMLFormElement;
 const input = document.getElementById('text-input') as HTMLInputElement;
 const palettes = document.getElementById('palettes')!;
+const viewport = document.getElementById('viewport')!;
 
 const PALETTES = [
   { name: 'Holiday', color: '#a8242c', contrast: '#f1e6d0', accent: '#1d4a3b' },
@@ -77,16 +78,37 @@ function syncPalettes(_attr: string, _value: string | null): void {
 }
 syncPalettes('color', null);
 
-form.addEventListener('submit', (e) => {
+/**
+ * On phones the controls sit below the swatch, so it can be scrolled out of view when a button is
+ * pressed, and changes made out of view apply at once. Bring it back first so the knitting is seen.
+ */
+async function showSwatch(): Promise<void> {
+  const r = viewport.getBoundingClientRect();
+  const seen = Math.min(r.bottom, innerHeight) - Math.max(r.top, 0);
+  if (seen >= r.height * 0.5) return;
+  viewport.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+  // Give the element's IntersectionObserver a moment to report it on screen.
+  await new Promise((resolve) => setTimeout(resolve, 150));
+}
+
+form.addEventListener('submit', async (e) => {
   e.preventDefault();
   const text = input.value.trim().toUpperCase();
   if (!text) return;
+  input.blur();
+  await showSwatch();
   void el.knit(text);
   // Refresh the snippets with the new text (re-applying a control re-renders them).
   playground.set('motif', el.getAttribute('motif') ?? 'fairisle');
 });
-document.getElementById('unravel')!.addEventListener('click', () => void el.unravel());
-document.getElementById('reknit')!.addEventListener('click', () => void el.knit());
+document.getElementById('unravel')!.addEventListener('click', async () => {
+  await showSwatch();
+  void el.unravel();
+});
+document.getElementById('reknit')!.addEventListener('click', async () => {
+  await showSwatch();
+  void el.knit();
+});
 
 window.setInterval(() => {
   const pct = Math.round(el.knitted * 100);
