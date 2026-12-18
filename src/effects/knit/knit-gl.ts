@@ -122,6 +122,11 @@ void main() {
     float grow = max(backOut(pl), 0.001);
     vec2 tip = vec2(xc, yb + 0.12 * uCell.y);
     vec2 qs = tip + (q - tip) / grow;
+    // Cheap bounds first: legs reach about half a stitch sideways, a third of a stitch above the cell
+    // and a little below it (plus room for fuzz). Most pixels only need three or four stitches.
+    vec2 rel = qs - vec2(xc, tl.y);
+    float pad = (3.0 + 3.0 * uFuzz) / grow;
+    if (abs(rel.x) > 0.55 * uCell.x + pad || rel.y < -0.3 * uCell.x - pad || rel.y > 0.88 * uCell.x + pad) continue;
     float hw = uCell.x * (${GEO.halfWidth.toFixed(3)} + (rnd2 - 0.5) * 0.024) * thin;
     for (int side = 0; side < 2; side++) {
       float sg = side == 0 ? -1.0 : 1.0;

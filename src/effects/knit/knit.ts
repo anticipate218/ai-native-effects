@@ -300,7 +300,8 @@ export class KnitElement extends EffectElement {
 
   #baseQuality(): number {
     const q = this.#num('quality', 1, 0.3, 1);
-    return this.#gl?.software ? Math.min(q, 0.5) : q;
+    // Software rasterisers (no GPU) shade every stitch on the CPU: start well below full resolution.
+    return this.#gl?.software ? Math.min(q, 0.4) : q;
   }
 
   #text(): string {
@@ -684,7 +685,8 @@ export class KnitElement extends EffectElement {
       this.#frameTimes.push(now - this.#lastReal);
       if (this.#frameTimes.length > 15) this.#frameTimes.shift();
       const avg = this.#frameTimes.reduce((a, b) => a + b, 0) / this.#frameTimes.length;
-      if (this.#frameTimes.length >= 15 && avg > 24 && this.#quality > 0.3) {
+      // Eight slow frames in a row are enough to step down (knitting often lasts only a couple of seconds).
+      if (this.#frameTimes.length >= 8 && avg > 24 && this.#quality > 0.3) {
         this.#quality = Math.max(0.3, this.#quality * 0.75);
         this.#frameTimes = [];
         this.#resizeCanvas();
