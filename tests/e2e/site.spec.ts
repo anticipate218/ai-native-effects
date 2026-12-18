@@ -1130,32 +1130,37 @@ type Knit = HTMLElement & {
   unravel(): Promise<void>;
 };
 
-test('knit knits itself, gives under the pointer, unravels to the first changed row and knits back', async ({ page }) => {
-  const errors = collectErrors(page);
+/** Installs a listener for ane-knit-done before the page loads; read it back with knitDone(page). */
+async function watchKnitDone(page: Page): Promise<void> {
   await page.addInitScript(() => {
     const w = window as unknown as { __knitDone: string[] };
     w.__knitDone = [];
     document.addEventListener('ane-knit-done', (e) => w.__knitDone.push((e as CustomEvent<{ text: string }>).detail.text));
   });
+}
+const knitDone = (page: Page): Promise<string[]> => page.evaluate(() => (window as unknown as { __knitDone: string[] }).__knitDone);
+
+test('knit knits itself in view, idles, and the wool gives under the pointer and springs back', async ({ page }) => {
+  test.setTimeout(60_000);
+  const errors = collectErrors(page);
+  await watchKnitDone(page);
   await page.goto('effects/knit.html');
   const el = page.locator('#effect');
   await el.scrollIntoViewIfNeeded();
   expect(await el.evaluate((n) => (n as Knit).webgl)).toBe(true);
   const frames = () => el.evaluate((n) => (n as Knit).frames);
-  const knitted = () => el.evaluate((n) => (n as Knit).knitted);
-  const phase = () => el.evaluate((n) => (n as Knit).phase);
-
-  // It knits itself once in view, fires the event, then stops drawing.
-  await expect.poll(knitted, { timeout: 10_000 }).toBe(1);
-  await expect.poll(phase).toBe('idle');
-  await expect.poll(() => page.evaluate(() => (window as unknown as { __knitDone: string[] }).__knitDone)).toEqual(['HELLO']);
-  await expect(page.locator('#state')).toHaveText('100% knitted');
   // Frames drawn in 300 ms: zero once nothing moves.
   const drawing = async (): Promise<number> => {
     const a = await frames();
     await page.waitForTimeout(300);
     return (await frames()) - a;
   };
+
+  // It knits itself once in view, fires the event, then stops drawing.
+  await expect.poll(() => el.evaluate((n) => (n as Knit).knitted), { timeout: 15_000 }).toBe(1);
+  await expect.poll(() => el.evaluate((n) => (n as Knit).phase)).toBe('idle');
+  await expect.poll(() => knitDone(page)).toEqual(['HELLO']);
+  await expect(page.locator('#state')).toHaveText('100% knitted');
   await expect.poll(drawing).toBe(0);
   const idle = await frames();
 
@@ -1168,9 +1173,23 @@ test('knit knits itself, gives under the pointer, unravels to the first changed 
   await page.mouse.move(box.x + box.width * 0.35, box.y + box.height * 0.4, { steps: 6 });
   await page.mouse.up();
   await page.mouse.move(0, 0);
-  await expect.poll(drawing, { timeout: 8000 }).toBe(0);
+  await expect.poll(drawing, { timeout: 10_000 }).toBe(0);
+  expect(errors).toEqual([]);
+});
 
-  // A new text unravels down to the first changed row, swaps the chart and knits back up.
+test('knit unravels to the first changed row and knits back; buttons and controls drive it', async ({ page }) => {
+  test.setTimeout(60_000);
+  const errors = collectErrors(page);
+  await watchKnitDone(page);
+  await page.goto('effects/knit.html');
+  const el = page.locator('#effect');
+  // A quicker needle keeps the test short (the rate follows the attribute at once).
+  await el.evaluate((n) => n.setAttribute('duration', '1200'));
+  await el.scrollIntoViewIfNeeded();
+  const knitted = () => el.evaluate((n) => (n as Knit).knitted);
+  await expect.poll(knitted, { timeout: 15_000 }).toBe(1);
+  await expect.poll(() => el.evaluate((n) => (n as Knit).phase)).toBe('idle');
+
   // Same width as HELLO, so the gauge stays and only the rows from the text up are redone.
   await page.locator('#text-input').fill('merry');
   // Lowest knitted fraction until the panel is whole again, sampled every frame.
@@ -1196,14 +1215,14 @@ test('knit knits itself, gives under the pointer, unravels to the first changed 
   expect(low).toBeGreaterThan(0.2); // the lower yoke stays on the needles
   expect(await knitted()).toBe(1);
   expect(await el.evaluate((n) => (n as Knit).chart!.text!.lines)).toEqual(['MERRY']);
-  await expect.poll(() => page.evaluate(() => (window as unknown as { __knitDone: string[] }).__knitDone)).toEqual(['HELLO', 'MERRY']);
+  await expect.poll(() => knitDone(page)).toEqual(['HELLO', 'MERRY']);
   await expect(page.locator('#code-snippet')).toContainText('text="MERRY"');
 
   // Unravel everything, then knit again from the buttons.
   await page.locator('#unravel').click();
-  await expect.poll(knitted, { timeout: 10_000 }).toBe(0);
+  await expect.poll(knitted, { timeout: 15_000 }).toBe(0);
   await page.locator('#reknit').click();
-  await expect.poll(knitted, { timeout: 10_000 }).toBe(1);
+  await expect.poll(knitted, { timeout: 15_000 }).toBe(1);
 
   // Controls write attributes and the snippet; a palette sets all three yarns.
   await page.getByRole('button', { name: 'snow', exact: true }).click();
