@@ -537,6 +537,8 @@ export class KnitElement extends EffectElement {
       return;
     }
     if (Math.abs(goal - this.#frontier) < 1e-6) {
+      // Snap exactly: a last step can leave a rounding residue (knitted would read 1e-15).
+      this.#frontier = goal;
       if (this.#phase !== 'idle') {
         this.#phase = 'idle';
         this.#done();
