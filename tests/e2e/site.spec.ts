@@ -356,7 +356,10 @@ test('decrypt text playground decodes, morphs custom text and stays jitter-free'
 
   // The headline keeps its width while it re-decodes (no layout jitter).
   const before = (await title.boundingBox())!.width;
-  await page.getByRole('button', { name: 'Decode again' }).click();
+  // A click would first scroll the button (low in the controls) into view, which can push the
+  // headline off screen, and an off-screen decrypt finishes at once. Press it from the keyboard instead.
+  await page.getByRole('button', { name: 'Decode again' }).evaluate((b: HTMLElement) => b.focus({ preventScroll: true }));
+  await page.keyboard.press('Enter');
   await expect.poll(() => title.evaluate((el) => (el as HTMLElement & { decoding: boolean }).decoding), { timeout: 3000, intervals: [20] }).toBe(true);
   expect(Math.abs((await title.boundingBox())!.width - before)).toBeLessThan(1.5);
 
@@ -1190,33 +1193,39 @@ test('knit unravels to the first changed row and knits back; buttons and control
   await expect.poll(knitted, { timeout: 15_000 }).toBe(1);
   await expect.poll(() => el.evaluate((n) => (n as Knit).phase)).toBe('idle');
 
-  // Same width as HELLO, so the gauge stays and only the rows from the text up are redone.
-  await page.locator('#text-input').fill('merry');
-  // Lowest knitted fraction until the panel is whole again, sampled every frame.
-  const lowest = el.evaluate(
-    (n) =>
-      new Promise<number>((resolve) => {
-        let low = 1;
-        let seen = false;
-        const step = (): void => {
-          const k = n as Knit;
-          low = Math.min(low, k.knitted);
-          seen ||= k.phase !== 'idle';
-          if (seen && k.phase === 'idle') resolve(low);
-          else requestAnimationFrame(step);
-        };
-        requestAnimationFrame(step);
-      }),
-  );
-  await page.getByRole('button', { name: 'Knit it' }).click();
-  await expect(el).toHaveAttribute('text', 'MERRY');
-  const low = await lowest;
+  // Same width as HELLO, so the gauge stays and only the rows from the text up are redone. Sample the
+  // lowest knitted fraction every frame inside the page, so nothing can scroll the panel away meanwhile.
+  await el.scrollIntoViewIfNeeded();
+  const [low, phases] = await el.evaluate(async (n) => {
+    const k = n as Knit;
+    let low = 1;
+    const phases = new Set<string>();
+    let running = true;
+    const sample = (): void => {
+      low = Math.min(low, k.knitted);
+      phases.add(k.phase);
+      if (running) requestAnimationFrame(sample);
+    };
+    requestAnimationFrame(sample);
+    await k.knit('MERRY');
+    running = false;
+    return [low, [...phases].sort()] as const;
+  });
+  expect(phases).toContain('unravelling');
+  expect(phases).toContain('knitting');
   expect(low).toBeLessThan(0.9);
   expect(low).toBeGreaterThan(0.2); // the lower yoke stays on the needles
   expect(await knitted()).toBe(1);
   expect(await el.evaluate((n) => (n as Knit).chart!.text!.lines)).toEqual(['MERRY']);
   await expect.poll(() => knitDone(page)).toEqual(['HELLO', 'MERRY']);
-  await expect(page.locator('#code-snippet')).toContainText('text="MERRY"');
+
+  // The form knits the typed text (upper-cased) and puts it in the snippet.
+  await page.locator('#text-input').fill('holly');
+  await page.getByRole('button', { name: 'Knit it' }).click();
+  await expect(el).toHaveAttribute('text', 'HOLLY');
+  await expect(page.locator('#code-snippet')).toContainText('text="HOLLY"');
+  await expect.poll(knitted, { timeout: 15_000 }).toBe(1);
+  await expect.poll(() => knitDone(page)).toEqual(['HELLO', 'MERRY', 'HOLLY']);
 
   // Unravel everything, then knit again from the buttons.
   await page.locator('#unravel').click();
