@@ -196,6 +196,15 @@ AI Native Effects is a library of small, production-ready components built for e
       <br><sub><a href="https://anticipate218.github.io/ai-native-effects/effects/knit.html">Playground</a> · <a href="docs/effects/knit.md">Docs</a> · <a href="src/effects/knit">Source</a></sub>
     </td>
   </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://anticipate218.github.io/ai-native-effects/effects/wax-seal.html"><img src="site/public/media/wax-seal.gif" alt="Wax Seal" width="100%"></a>
+      <br><b><a href="https://anticipate218.github.io/ai-native-effects/effects/wax-seal.html">Wax Seal</a></b> · <code>&lt;ane-wax-seal&gt;</code> · <sub>UI FX</sub>
+      <br><sub>A 3D poured sealing-wax emblem in WebGL2: organic puddle edges, embossed brass-die relief with metallic gold rubbing, interactive studio lighting, and a 3-way brittle fracture on click.</sub>
+      <br><sub><a href="https://anticipate218.github.io/ai-native-effects/effects/wax-seal.html">Playground</a> · <a href="docs/effects/wax-seal.md">Docs</a> · <a href="src/effects/wax-seal">Source</a></sub>
+    </td>
+    <td width="50%"></td>
+  </tr>
 </table>
 <!-- effects:end -->
 

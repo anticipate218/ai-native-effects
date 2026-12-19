@@ -6,6 +6,12 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.27.0] - 2026-12-19
+
+### Added
+
+- `<ane-wax-seal>` (Wax Seal, UI FX): a 3D poured sealing-wax emblem rendered in WebGL2. Organic harmonic puddle edges, a procedural Canvas 2D brass-die relief heightfield (laurel wreath, beaded ring, compass star or plain border around a 1–3 character serif monogram), subsurface scattering, metallic gold rubbing on raised peaks, interactive studio lighting and press feedback, and a 3-way brittle fracture animation (`molten`, `stamped`, `broken`). Includes `stamp()`, `break()`, `reset()`, `ane-wax-seal-change`, reduced-motion instant state snap, idle-skip, and a Canvas 2D fallback.
+
 ## [0.26.0] - 2026-12-18
 
 ### Added

@@ -427,6 +427,23 @@
       "since": "0.26.0",
       "status": "stable",
       "preview": "<img src=\"./media/knit-thumb.png\" alt=\"\" loading=\"lazy\" style=\"width:100%;height:100%;object-fit:cover\">"
+    },
+    {
+      "id": "wax-seal",
+      "tag": "ane-wax-seal",
+      "title": "Wax Seal",
+      "titleZh": "火漆印章",
+      "series": "UI FX",
+      "summary": "A 3D poured sealing-wax emblem in WebGL2: organic puddle edges, embossed brass-die relief with metallic gold rubbing, interactive studio lighting, and a 3-way brittle fracture on click.",
+      "summaryZh": "基于 WebGL2 的 3D 浇铸火漆印章：不规则蜡液边缘、黄铜印模浮雕与金属描金、交互式灯光跟随，以及点击后的三瓣脆性碎裂。",
+      "tech": [
+        "WebGL2",
+        "Web Component"
+      ],
+      "added": "2026-12-19",
+      "since": "0.27.0",
+      "status": "stable",
+      "preview": "<img src=\"./media/wax-seal-thumb.png\" alt=\"\" loading=\"lazy\" style=\"width:100%;height:100%;object-fit:cover\">"
     }
   ]
 }
