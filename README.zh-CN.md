@@ -185,7 +185,12 @@ AI Native Effects 专门为这些时刻提供小而可用于生产的组件。�
       <br><sub>从上往下看一池阳光下的水：起伏的水面把阳光汇聚成池底马赛克上流动的焦散光网，瓷砖随水波晃动，陡峭的涟漪闪着阳光；指针划过留下尾迹，点击溅起一圈圈水波并在池壁间反弹。</sub>
       <br><sub><a href="https://anticipate218.github.io/ai-native-effects/effects/caustics.html">在线演示</a> · <a href="docs/zh-CN/effects/caustics.md">文档</a> · <a href="src/effects/caustics">源码</a></sub>
     </td>
-    <td width="50%"></td>
+    <td width="50%" valign="top">
+      <a href="https://anticipate218.github.io/ai-native-effects/effects/knit.html"><img src="site/public/media/knit.gif" alt="针织毛衣" width="100%"></a>
+      <br><b><a href="https://anticipate218.github.io/ai-native-effects/effects/knit.html">针织毛衣</a></b> · <code>&lt;ane-knit&gt;</code> · <sub>UI FX</sub>
+      <br><sub>把文字织进一件毛衣：平针针目和费尔岛花纹带一行行自己织出来，按下毛线会凹陷、拖拽后回弹；换文字时先拆到第一行要变的地方，再把新的几行织回去。</sub>
+      <br><sub><a href="https://anticipate218.github.io/ai-native-effects/effects/knit.html">在线演示</a> · <a href="docs/zh-CN/effects/knit.md">文档</a> · <a href="src/effects/knit">源码</a></sub>
+    </td>
   </tr>
 </table>
 <!-- effects:end -->

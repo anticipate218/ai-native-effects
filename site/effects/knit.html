@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Knitwear · AI Native Effects</title>
+    <meta name="description" content="Your text knitted into a wool sweater: stockinette stitches with Fair Isle yokes that knit themselves row by row, give under the pointer and unravel down to the first changed row when the text changes. Web Component, WebGL2." />
+    <meta property="og:title" content="Knitwear · AI Native Effects" />
+    <meta property="og:image" content="https://anticipate218.github.io/ai-native-effects/media/knit.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#070914" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../shared/site.css" />
+    <style>
+      .viewport.bleed.kn-stage { padding: 0; overflow: hidden; background: #e7dccb; }
+      #effect { min-height: 440px; }
+      .kn-form { display: flex; gap: 8px; }
+      .kn-form input { flex: 1 1 0; width: 0; min-width: 0; height: 40px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.04); color: var(--text); font: 700 15px/1 var(--mono); letter-spacing: 0.16em; text-transform: uppercase; }
+      .kn-form input:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+      .kn-hint { margin: 0; font-size: 13px; color: var(--muted); }
+      .kn-readout { font-variant-numeric: tabular-nums; }
+      .kn-swatches { display: flex; flex-wrap: wrap; gap: 8px; }
+      .kn-swatches button { display: inline-flex; align-items: center; gap: 8px; }
+      .kn-swatches i { display: inline-flex; width: 30px; height: 14px; border-radius: 4px; overflow: hidden; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18); }
+      .kn-swatches i b { flex: 1; }
+    </style>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="logo" href="../">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 7V3.5" stroke="#b9a8ff" stroke-width="2" stroke-linecap="round" /><circle cx="16" cy="3.5" r="2.2" fill="#5ef2ff" /><rect x="3" y="7" width="26" height="22" rx="9" fill="#8f75ff" /><rect x="7" y="11" width="18" height="13" rx="6" fill="#0b0e24" /><rect x="11" y="14" width="3" height="6" rx="1.5" fill="#5ef2ff" /><rect x="18" y="14" width="3" height="6" rx="1.5" fill="#5ef2ff" /></svg>
+          AI Native Effects
+        </a>
+        <nav class="nav" aria-label="Main">
+          <a href="../#effects">Effects</a>
+          <a class="hide-sm" href="https://github.com/anticipate218/ai-native-effects/blob/main/docs/zh-CN/effects/knit.md" lang="zh-CN">中文文档</a>
+          <a href="https://github.com/anticipate218/ai-native-effects">GitHub</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main" class="wrap">
+      <div class="pg-head">
+        <div class="crumbs"><a href="../">Effects</a> / UI FX</div>
+        <h1>Knitwear</h1>
+        <p class="lead">
+          Your words, knitted into a wool sweater. Stockinette stitches with Fair Isle yokes knit themselves row by
+          row; press the wool and it gives, drag it and it springs back. Change the text and the fabric unravels down
+          to the first row that changes, then knits the new rows back on.
+        </p>
+      </div>
+
+      <div class="pg">
+        <div class="panel viewport bleed kn-stage" id="viewport">
+          <ane-knit id="effect" text="HELLO" stitch="18"></ane-knit>
+        </div>
+        <aside class="panel controls" aria-label="Controls">
+          <form class="control" id="text-form">
+            <label for="text-input">Your text</label>
+            <div class="kn-form">
+              <input id="text-input" maxlength="24" value="HELLO" autocomplete="off" spellcheck="false" />
+              <button type="submit" class="btn small primary">Knit it</button>
+            </div>
+            <p class="kn-hint">A–Z, 0–9, <code>. , ! ? ' - + : / &amp; ♥ ★ ❄</code>; <code>|</code> starts a new line.</p>
+          </form>
+          <div class="control">
+            <span class="label" id="palette-label">Yarn</span>
+            <div class="kn-swatches" role="group" aria-labelledby="palette-label" id="palettes"></div>
+          </div>
+          <div id="controls" style="display: grid; gap: 18px"></div>
+          <div class="control">
+            <span class="label">Try it</span>
+            <div class="actions">
+              <button type="button" class="btn small" id="unravel">Unravel</button>
+              <button type="button" class="btn small" id="reknit">Knit again</button>
+            </div>
+          </div>
+          <p class="crumbs kn-readout" id="readout" aria-live="off">Fabric: <span id="state">knitting</span></p>
+        </aside>
+        <div class="panel code" id="code"></div>
+      </div>
+
+      <section class="api" aria-labelledby="api-title">
+        <h2 id="api-title">API</h2>
+        <h3>Attributes</h3>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Attributes table">
+          <table>
+            <thead><tr><th scope="col">Attribute</th><th scope="col">Values</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead>
+            <tbody>
+              <tr><td><code>text</code></td><td>text</td><td>none</td><td>The knitted text, centred and as large as fits. <code>|</code> or a newline starts a new line; long lines wrap. Letters A–Z, digits and <code>. , ! ? ' - + : / &amp; ♥ ★ ❄</code>.</td></tr>
+              <tr><td><code>color</code>, <code>contrast</code>, <code>accent</code></td><td>colours</td><td><code>#a8242c</code>, <code>#f1e6d0</code>, <code>#1d4a3b</code></td><td>The main yarn, the text yarn and the motif yarn.</td></tr>
+              <tr><td><code>motif</code></td><td><code>fairisle</code> <code>snow</code> <code>stripes</code> <code>none</code></td><td><code>fairisle</code></td><td>Fair Isle yokes above and below the text, scattered snowflakes, stripes, or plain fabric.</td></tr>
+              <tr><td><code>stitch</code></td><td><code>8</code>–<code>48</code> (px)</td><td><code>18</code></td><td>Stitch width; rows are 0.72 of it.</td></tr>
+              <tr><td><code>fuzz</code>, <code>give</code></td><td><code>0</code>–<code>1</code>, <code>0</code>–<code>2</code></td><td><code>0.5</code>, <code>1</code></td><td>Stray fibres around the yarn; how far the wool gives under the pointer (<code>0</code>: no dent or drag).</td></tr>
+              <tr><td><code>duration</code></td><td>ms</td><td><code>2800</code></td><td>Time to knit the whole panel; unravelling runs 2.4 times faster.</td></tr>
+              <tr><td><code>trigger</code></td><td><code>view</code> <code>manual</code> <code>instant</code></td><td><code>view</code></td><td>Knit when first scrolled into view, wait for <code>knit()</code>, or start knitted (later text changes still unravel and knit).</td></tr>
+              <tr><td><code>progress</code></td><td><code>0</code>–<code>1</code></td><td>none</td><td>When present, the app decides how much is knitted, for example as a progress bar.</td></tr>
+              <tr><td><code>label</code>, <code>quality</code>, <code>seed</code>, <code>speed</code>, <code>motion</code></td><td></td><td>the text, <code>1</code>, <code>5</code>, <code>1</code>, <code>auto</code></td><td>Accessible description, render scale (adaptive), pattern seed, knitting time scale, reduced motion (no knitting animation, no dent).</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>JavaScript</h3>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="JavaScript API table">
+          <table>
+            <thead><tr><th scope="col">Member</th><th scope="col">Description</th></tr></thead>
+            <tbody>
+              <tr><td><code>knit(text?)</code></td><td>Knits the panel; with <code>text</code>, unravels down to the first changed row and knits the new text. Returns a Promise.</td></tr>
+              <tr><td><code>unravel()</code></td><td>Unravels the whole panel. Returns a Promise.</td></tr>
+              <tr><td><code>knitting</code>, <code>knitted</code></td><td>Whether stitches are moving; the fraction knitted (<code>0</code>–<code>1</code>).</td></tr>
+              <tr><td><code>chart</code></td><td>Columns, rows and where the text landed.</td></tr>
+              <tr><td><code>ane-knit-done</code></td><td>Event when the panel is fully knitted (<code>detail.text</code>).</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>Preview media</h3>
+        <div class="downloads">
+          <a class="btn small" href="../media/knit.gif">GIF</a>
+          <a class="btn small" href="../media/knit.mp4">MP4</a>
+          <a class="btn small" href="../media/knit.png">Poster PNG</a>
+          <a class="btn small" href="https://github.com/anticipate218/ai-native-effects/blob/main/docs/effects/knit.md">Full docs</a>
+        </div>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <div class="wrap">
+        <span>MIT License · © 2026 anticipate218</span>
+        <span><a href="https://github.com/anticipate218/ai-native-effects/tree/main/src/effects/knit">View source</a></span>
+      </div>
+    </footer>
+    <script type="module" src="./knit.ts"></script>
+  </body>
+</html>
