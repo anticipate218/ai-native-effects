@@ -2,24 +2,34 @@ import { defineElement, EffectElement } from '../../core/effect-element';
 import { clamp, parseNumber } from '../../core/math';
 import { WaxRenderer, type RGB } from './wax-gl';
 import {
-  buildReliefHeightfield,
+  buildReliefField,
   crackGeometry,
   formatMonogram,
+  insideDistance,
+  mipChain,
   puddleHarmonics,
+  reliefProfile,
+  RELIEF_SIZE,
   WAX_MOTIFS,
   type CrackAngles,
   type PuddleHarmonics,
+  type ReliefField,
   type WaxMotif,
 } from './wax-relief';
 
 export {
-  buildReliefHeightfield,
+  buildReliefField,
   crackGeometry,
   formatMonogram,
+  insideDistance,
+  mipChain,
   puddleHarmonics,
+  reliefProfile,
+  RELIEF_SIZE,
   WAX_MOTIFS,
   type CrackAngles,
   type PuddleHarmonics,
+  type ReliefField,
   type WaxMotif,
 };
 
@@ -30,7 +40,15 @@ const DEFAULTS = {
   accent: '#e4b96b',
 } as const;
 
-const DEFAULT_LIGHT: [number, number] = [-0.38, -0.52];
+/** Key light: azimuth (radians, y down) and the horizontal part of its unit direction (about 45° up). */
+const DEFAULT_AZIMUTH = Math.atan2(-0.8, -0.6);
+const LIGHT_XY = 0.7;
+
+const STATE_WORDS: Record<WaxState, string> = {
+  stamped: 'sealed',
+  broken: 'broken open',
+  molten: 'molten wax',
+};
 
 const STYLE = /* css */ `
 :host {
@@ -43,9 +61,13 @@ const STYLE = /* css */ `
   touch-action: pan-y;
   cursor: pointer;
   user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  border-radius: 50%;
 }
 :host([interactive="false"]) { cursor: default; }
 :host([hidden]) { display: none; }
+:host(:focus) { outline: none; }
+:host(:focus-visible) { outline: 2px solid var(--ane-focus, currentColor); outline-offset: 2px; }
 canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 `;
 
@@ -67,11 +89,22 @@ function cssRgb(probe: CanvasRenderingContext2D | null, value: string | null, fa
 }
 
 const toLinear = (c: RGB): RGB => c.map((v) => (v / 255) ** 2.2) as RGB;
+const smooth = (t: number): number => t * t * (3 - 2 * t);
+/** Ease-out with a small overshoot: the shards spring apart and settle. */
+const snapOut = (t: number): number => {
+  const c = 1.9;
+  const u = t - 1;
+  return 1 + (c + 1) * u * u * u + c * u * u;
+};
+
+/** Shortest signed angle from `a` to `b`. */
+const angleTo = (a: number, b: number): number => Math.atan2(Math.sin(b - a), Math.cos(b - a));
 
 /**
- * `<ane-wax-seal>` — a 3D poured sealing-wax emblem rendered in WebGL2.
- * Supports molten, stamped (embossed brass-die relief with metallic rubbing), and broken
- * (3-way brittle fracture) states, plus interactive studio lighting and press feedback.
+ * `<ane-wax-seal>` — a poured sealing-wax emblem rendered in WebGL2. A brass die presses a bevelled
+ * engraving (monogram and border motif) into glossy wax lit by a studio softbox that follows the
+ * pointer; a click (or Enter / Space) breaks the seal into three shards, and it can be melted back
+ * into a molten dome and stamped again.
  */
 export class WaxSealElement extends EffectElement {
   static override get observedAttributes(): string[] {
@@ -111,7 +144,6 @@ export class WaxSealElement extends EffectElement {
 
   #harmonics: PuddleHarmonics = puddleHarmonics(1);
   #cracks: CrackAngles = crackGeometry(1);
-  #reliefData: Uint8Array | null = null;
   #reliefDirty = true;
 
   #state: WaxState = 'stamped';
@@ -120,14 +152,16 @@ export class WaxSealElement extends EffectElement {
   #crack = 0;
   #targetCrack = 0;
 
-  #lightX = DEFAULT_LIGHT[0];
-  #lightY = DEFAULT_LIGHT[1];
-  #targetLightX = DEFAULT_LIGHT[0];
-  #targetLightY = DEFAULT_LIGHT[1];
+  #azimuth = DEFAULT_AZIMUTH;
+  #targetAzimuth = DEFAULT_AZIMUTH;
   #press = 0;
   #targetPress = 0;
   #pointerDown = false;
   #downPos: [number, number] | null = null;
+
+  #ownRole = false;
+  #ownTabIndex = false;
+  #ownLabel = false;
 
   #lastTick = 0;
   #lastReal = 0;
@@ -144,10 +178,12 @@ export class WaxSealElement extends EffectElement {
     this.setAttribute('state', next);
   }
 
+  /** Stamping progress (0 = molten, 1 = stamped). */
   get stamped(): number {
     return this.#stamp;
   }
 
+  /** Fracture progress (0 = intact, 1 = shards apart). */
   get cracked(): number {
     return this.#crack;
   }
@@ -170,7 +206,7 @@ export class WaxSealElement extends EffectElement {
     this.setAttribute('state', 'broken');
   }
 
-  /** Resets the seal to a molten wax dome. */
+  /** Melts the seal back into a molten wax dome. */
   reset(): void {
     this.setAttribute('state', 'molten');
   }
@@ -193,10 +229,12 @@ export class WaxSealElement extends EffectElement {
     this.addEventListener('pointerup', this.#onUp);
     this.addEventListener('pointercancel', this.#onCancel);
     this.addEventListener('pointerleave', this.#onLeave);
+    this.addEventListener('keydown', this.#onKey);
   }
 
   override connectedCallback(): void {
     super.connectedCallback();
+    this.#syncLabel();
     if (!this.#gl) this.#initRenderer();
     if (!this.#ro && typeof ResizeObserver === 'function') {
       this.#ro = new ResizeObserver(() => this.#fit());
@@ -249,12 +287,13 @@ export class WaxSealElement extends EffectElement {
         this.#dirty = true;
         break;
       case 'label':
+      case 'interactive':
         this.#syncLabel();
+        this.#dirty = true;
         break;
       case 'gold':
       case 'gloss':
       case 'duration':
-      case 'interactive':
         this.#dirty = true;
         break;
     }
@@ -266,10 +305,8 @@ export class WaxSealElement extends EffectElement {
       this.#crack = this.#targetCrack;
       this.#press = 0;
       this.#targetPress = 0;
-      this.#lightX = DEFAULT_LIGHT[0];
-      this.#lightY = DEFAULT_LIGHT[1];
-      this.#targetLightX = DEFAULT_LIGHT[0];
-      this.#targetLightY = DEFAULT_LIGHT[1];
+      this.#azimuth = DEFAULT_AZIMUTH;
+      this.#targetAzimuth = DEFAULT_AZIMUTH;
       this.#dirty = true;
     }
   }
@@ -301,9 +338,31 @@ export class WaxSealElement extends EffectElement {
     return this.#gl?.software ? 0.5 : 1;
   }
 
+  /** Canvas label, plus button semantics on the host while the seal can be clicked. */
   #syncLabel(): void {
-    const custom = this.getAttribute('label');
-    this.#canvas.setAttribute('aria-label', custom || `Wax seal ${this.#monogram()} (${this.#state})`);
+    if (!this.#canvas) return;
+    const text = this.getAttribute('label') || `Wax seal ${this.#monogram()}, ${STATE_WORDS[this.#state]}`;
+    this.#canvas.setAttribute('aria-label', text);
+    if (!this.isConnected) return;
+    if (this.#interactive()) {
+      if (!this.hasAttribute('role') || this.#ownRole) {
+        this.setAttribute('role', 'button');
+        this.#ownRole = true;
+      }
+      if (!this.hasAttribute('tabindex') || this.#ownTabIndex) {
+        this.tabIndex = 0;
+        this.#ownTabIndex = true;
+      }
+      if (!this.hasAttribute('aria-label') || this.#ownLabel) {
+        this.setAttribute('aria-label', text);
+        this.#ownLabel = true;
+      }
+    } else {
+      if (this.#ownRole) this.removeAttribute('role');
+      if (this.#ownTabIndex) this.removeAttribute('tabindex');
+      if (this.#ownLabel) this.removeAttribute('aria-label');
+      this.#ownRole = this.#ownTabIndex = this.#ownLabel = false;
+    }
   }
 
   #syncPalette(): void {
@@ -325,16 +384,8 @@ export class WaxSealElement extends EffectElement {
     const raw = (this.getAttribute('state') ?? 'stamped').toLowerCase();
     const next: WaxState = raw === 'molten' || raw === 'broken' ? raw : 'stamped';
     this.#state = next;
-    if (next === 'molten') {
-      this.#targetStamp = 0;
-      this.#targetCrack = 0;
-    } else if (next === 'stamped') {
-      this.#targetStamp = 1;
-      this.#targetCrack = 0;
-    } else {
-      this.#targetStamp = 1;
-      this.#targetCrack = 1;
-    }
+    this.#targetStamp = next === 'molten' ? 0 : 1;
+    this.#targetCrack = next === 'broken' ? 1 : 0;
     if (instant) {
       this.#stamp = this.#targetStamp;
       this.#crack = this.#targetCrack;
@@ -347,6 +398,7 @@ export class WaxSealElement extends EffectElement {
       const fresh = this.#canvas.cloneNode(false) as HTMLCanvasElement;
       this.#canvas.replaceWith(fresh);
       this.#canvas = fresh;
+      this.#syncLabel();
     }
     this.toggleAttribute('data-gl', !!this.#gl);
     this.#width = this.#height = 0;
@@ -357,8 +409,7 @@ export class WaxSealElement extends EffectElement {
 
   #ensureRelief(): void {
     if (!this.#reliefDirty) return;
-    this.#reliefData = buildReliefHeightfield(this.#monogram(), this.#motif(), 256);
-    if (this.#gl) this.#gl.setRelief(this.#reliefData, 256);
+    if (this.#gl) this.#gl.setRelief(buildReliefField(this.#monogram(), this.#motif(), RELIEF_SIZE));
     this.#reliefDirty = false;
   }
 
@@ -387,13 +438,25 @@ export class WaxSealElement extends EffectElement {
     this.#dirty = true;
   }
 
+  /** Molten → stamped → broken → stamped, as a click or Enter / Space does. */
+  #advance(): void {
+    const next: WaxState = this.#state === 'molten' ? 'stamped' : this.#state === 'stamped' ? 'broken' : 'stamped';
+    this.setAttribute('state', next);
+    this.dispatchEvent(new CustomEvent('ane-wax-seal-change', { detail: { state: next }, bubbles: true, composed: true }));
+  }
+
   #onMove = (e: PointerEvent): void => {
     if (!this.#interactive() || this.reducedMotion || !this.#width || !this.#height) return;
     const rect = this.getBoundingClientRect();
     const nx = clamp(((e.clientX - rect.left) / rect.width) * 2 - 1, -1, 1);
     const ny = clamp(((e.clientY - rect.top) / rect.height) * 2 - 1, -1, 1);
-    this.#targetLightX = clamp(-nx * 0.68, -0.75, 0.75);
-    this.#targetLightY = clamp(-ny * 0.68, -0.75, 0.75);
+    // The pointer is the lamp: light comes from its side. Near the centre the direction is
+    // unreliable, so it blends back towards the default upper-left light.
+    const len = Math.hypot(nx, ny);
+    const w = clamp((len - 0.08) / 0.32, 0, 1);
+    const bx = Math.cos(DEFAULT_AZIMUTH) * (1 - w) + (len > 1e-4 ? nx / len : 0) * w;
+    const by = Math.sin(DEFAULT_AZIMUTH) * (1 - w) + (len > 1e-4 ? ny / len : 0) * w;
+    if (Math.hypot(bx, by) > 1e-3) this.#targetAzimuth = Math.atan2(by, bx);
     this.#dirty = true;
   };
 
@@ -413,13 +476,16 @@ export class WaxSealElement extends EffectElement {
     if (this.#downPos && this.#interactive()) {
       const dx = e.clientX - this.#downPos[0];
       const dy = e.clientY - this.#downPos[1];
-      if (Math.hypot(dx, dy) < 12) {
-        const next: WaxState = this.#state === 'molten' ? 'stamped' : this.#state === 'stamped' ? 'broken' : 'stamped';
-        this.setAttribute('state', next);
-        this.dispatchEvent(new CustomEvent('ane-wax-seal-change', { detail: { state: next }, bubbles: true, composed: true }));
-      }
+      if (Math.hypot(dx, dy) < 12) this.#advance();
     }
     this.#downPos = null;
+  };
+
+  #onKey = (e: KeyboardEvent): void => {
+    if (!this.#interactive() || e.repeat || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    e.preventDefault();
+    this.#advance();
   };
 
   #onCancel = (): void => {
@@ -434,8 +500,7 @@ export class WaxSealElement extends EffectElement {
     this.#pointerDown = false;
     this.#downPos = null;
     this.#targetPress = 0;
-    this.#targetLightX = DEFAULT_LIGHT[0];
-    this.#targetLightY = DEFAULT_LIGHT[1];
+    this.#targetAzimuth = DEFAULT_AZIMUTH;
     this.#dirty = true;
   };
 
@@ -458,39 +523,28 @@ export class WaxSealElement extends EffectElement {
 
       if (this.#stamp !== this.#targetStamp) {
         const diff = this.#targetStamp - this.#stamp;
-        if (Math.abs(diff) <= step * 1.15 || Math.abs(diff) < 1e-4) {
-          this.#stamp = this.#targetStamp;
-        } else {
-          this.#stamp += Math.sign(diff) * step;
-        }
+        this.#stamp = Math.abs(diff) <= step ? this.#targetStamp : this.#stamp + Math.sign(diff) * step;
         moving = true;
       }
 
       if (this.#crack !== this.#targetCrack) {
         const diff = this.#targetCrack - this.#crack;
         const crackStep = step * 1.35;
-        if (Math.abs(diff) <= crackStep * 1.15 || Math.abs(diff) < 1e-4) {
-          this.#crack = this.#targetCrack;
-        } else {
-          this.#crack += Math.sign(diff) * crackStep;
-        }
+        this.#crack = Math.abs(diff) <= crackStep ? this.#targetCrack : this.#crack + Math.sign(diff) * crackStep;
         moving = true;
       }
 
-      const k = 1 - Math.exp(-realMs * 0.014);
-      const approach = (cur: number, target: number): [number, boolean] => {
-        const d = target - cur;
-        if (Math.abs(d) < 5e-4) return [target, cur !== target];
-        return [cur + d * k, true];
-      };
-
-      let ch = false;
-      [this.#lightX, ch] = approach(this.#lightX, this.#targetLightX);
-      moving ||= ch;
-      [this.#lightY, ch] = approach(this.#lightY, this.#targetLightY);
-      moving ||= ch;
-      [this.#press, ch] = approach(this.#press, this.#targetPress);
-      moving ||= ch;
+      const k = 1 - Math.exp(-realMs * 0.012);
+      const turn = angleTo(this.#azimuth, this.#targetAzimuth);
+      if (turn !== 0) {
+        this.#azimuth = Math.abs(turn) < 1e-3 ? this.#targetAzimuth : this.#azimuth + turn * k;
+        moving = true;
+      }
+      const dp = this.#targetPress - this.#press;
+      if (dp !== 0) {
+        this.#press = Math.abs(dp) < 5e-4 ? this.#targetPress : this.#press + dp * k;
+        moving = true;
+      }
     }
 
     if (!moving && !this.#dirty) {
@@ -526,18 +580,23 @@ export class WaxSealElement extends EffectElement {
     const gl = this.#gl;
     if (!gl || !this.#width || !this.#height) return;
     this.#ensureRelief();
-    const lz = Math.sqrt(Math.max(0.18, 1 - this.#lightX * this.#lightX - this.#lightY * this.#lightY));
+    const stamp = smooth(this.#stamp);
+    // Opening snaps apart with a small overshoot; closing (melting back together) eases.
+    const crack = this.#targetCrack > 0 ? snapOut(this.#crack) : smooth(this.#crack);
+    const lx = Math.cos(this.#azimuth) * LIGHT_XY;
+    const ly = Math.sin(this.#azimuth) * LIGHT_XY;
     gl.render({
       width: this.#width,
       height: this.#height,
       color: this.#colorLinear,
       accent: this.#accentLinear,
-      stamp: this.#stamp,
-      crack: this.#crack,
+      stamp,
+      melt: 1 - stamp,
+      crack,
       press: this.#press,
       gold: this.#num('gold', 0.45, 0, 1),
       gloss: this.#num('gloss', 0.68, 0, 1),
-      light: [this.#lightX, this.#lightY, lz],
+      light: [lx, ly, Math.sqrt(1 - LIGHT_XY * LIGHT_XY)],
       lobes: this.#harmonics.lobes,
       crackAngles: this.#cracks.angles,
       crackHub: this.#cracks.hub,
@@ -562,7 +621,7 @@ export class WaxSealElement extends EffectElement {
     try {
       const cx = this.#width / 2;
       const cy = this.#height / 2;
-      const r = Math.min(this.#width, this.#height) * 0.4;
+      const r = Math.min(this.#width, this.#height) * 0.39;
       ctx.setTransform(k, 0, 0, k, 0, 0);
       ctx.clearRect(0, 0, this.#width, this.#height);
       ctx.fillStyle = this.#colorCss;
@@ -570,9 +629,9 @@ export class WaxSealElement extends EffectElement {
       ctx.arc(cx, cy, r, 0, Math.PI * 2);
       ctx.fill();
       ctx.strokeStyle = this.#accentCss;
-      ctx.lineWidth = Math.max(2, r * 0.06);
+      ctx.lineWidth = Math.max(2, r * 0.05);
       ctx.beginPath();
-      ctx.arc(cx, cy, r * 0.72, 0, Math.PI * 2);
+      ctx.arc(cx, cy, r * 0.7, 0, Math.PI * 2);
       ctx.stroke();
       ctx.fillStyle = this.#accentCss;
       ctx.font = `700 ${Math.round(r * 0.75)}px Georgia, serif`;

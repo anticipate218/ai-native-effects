@@ -50,30 +50,167 @@ export function crackGeometry(seed: number): CrackAngles {
   };
 }
 
-/**
- * Paints a 256×256 grayscale heightfield of the brass-die stamp relief (0 = recessed well, 255 = raised relief).
- * Returns a Uint8Array of length 256*256 suitable for an R8 WebGL texture, or null if 2D canvas is unavailable.
- */
-export function buildReliefHeightfield(monogram: string, motif: WaxMotif, size = 256): Uint8Array {
-  const out = new Uint8Array(size * size);
-  if (typeof document === 'undefined') return out;
+/** Side of the relief texture in texels (a power of two, so it has a full mip chain). */
+export const RELIEF_SIZE = 512;
+/** Seal-space radius of the circular die impression (the puddle edge is at about 1). */
+export const DIE_RADIUS = 0.7;
+/** The relief texture maps seal space as `uv = q * RELIEF_SPAN + 0.5`. */
+export const RELIEF_SPAN = 0.64;
 
-  let canvas: HTMLCanvasElement;
+/** The engraved die face, ready to upload: a mip chain of (height, wide blur of height) pairs. */
+export interface ReliefField {
+  size: number;
+  /** Level 0 first; every level holds `side * side * 2` floats (height 0..1, blurred height). */
+  levels: Float32Array[];
+}
+
+const FAR = 1e20;
+
+/** Squared distance transform of one line (Felzenszwalb & Huttenlocher's lower envelope of parabolas). */
+function edt1d(f: Float64Array, d: Float64Array, v: Int32Array, z: Float64Array, n: number): void {
+  let k = 0;
+  v[0] = 0;
+  z[0] = -Infinity;
+  z[1] = Infinity;
+  for (let q = 1; q < n; q++) {
+    let s = (f[q]! + q * q - (f[v[k]!]! + v[k]! * v[k]!)) / (2 * q - 2 * v[k]!);
+    while (s <= z[k]!) {
+      k--;
+      s = (f[q]! + q * q - (f[v[k]!]! + v[k]! * v[k]!)) / (2 * q - 2 * v[k]!);
+    }
+    k++;
+    v[k] = q;
+    z[k] = s;
+    z[k + 1] = Infinity;
+  }
+  k = 0;
+  for (let q = 0; q < n; q++) {
+    while (z[k + 1]! < q) k++;
+    const dq = q - v[k]!;
+    d[q] = dq * dq + f[v[k]!]!;
+  }
+}
+
+/**
+ * Distance in texels from every covered texel (coverage >= 0.5) to the edge of the shape, using an exact
+ * Euclidean distance transform; uncovered texels get 0. Partly covered edge texels use their coverage, so
+ * the result is continuous across the anti-aliased outline.
+ */
+export function insideDistance(coverage: Float32Array, size: number): Float32Array {
+  const n = size;
+  const grid = new Float64Array(n * n);
+  for (let i = 0; i < n * n; i++) grid[i] = coverage[i]! >= 0.5 ? FAR : 0;
+  const f = new Float64Array(n);
+  const d = new Float64Array(n);
+  const v = new Int32Array(n);
+  const z = new Float64Array(n + 1);
+  for (let x = 0; x < n; x++) {
+    for (let y = 0; y < n; y++) f[y] = grid[y * n + x]!;
+    edt1d(f, d, v, z, n);
+    for (let y = 0; y < n; y++) grid[y * n + x] = d[y]!;
+  }
+  for (let y = 0; y < n; y++) {
+    const row = y * n;
+    for (let x = 0; x < n; x++) f[x] = grid[row + x]!;
+    edt1d(f, d, v, z, n);
+    for (let x = 0; x < n; x++) grid[row + x] = d[x]!;
+  }
+  const out = new Float32Array(n * n);
+  for (let i = 0; i < n * n; i++) {
+    const c = coverage[i]!;
+    if (c < 0.5) continue;
+    out[i] = c < 0.999 ? c - 0.5 : Math.max(c - 0.5, Math.sqrt(grid[i]!) - 0.5);
+  }
+  return out;
+}
+
+/**
+ * Die-struck relief profile: a steep wall that rounds over into a flat top within `bevel` texels,
+ * with wide strokes crowned slightly higher than hairlines.
+ */
+export function reliefProfile(distance: Float32Array, bevel: number): Float32Array {
+  const out = new Float32Array(distance.length);
+  for (let i = 0; i < distance.length; i++) {
+    const dist = distance[i]!;
+    if (dist <= 0) continue;
+    const t = Math.min(1, dist / bevel);
+    const shoulder = 1 - (1 - t) * (1 - t);
+    out[i] = shoulder * (0.86 + 0.14 * Math.min(1, dist / (bevel * 3)));
+  }
+  return out;
+}
+
+/** Separable box blur (radius in texels), applied twice for a soft tent-like falloff. */
+function blur(src: Float32Array, size: number, radius: number): Float32Array {
+  const r = Math.max(1, Math.round(radius));
+  let a = src;
+  for (let pass = 0; pass < 2; pass++) {
+    const h = new Float32Array(size * size);
+    for (let y = 0; y < size; y++) {
+      const row = y * size;
+      let acc = 0;
+      for (let x = -r; x <= r; x++) acc += a[row + Math.min(size - 1, Math.max(0, x))]!;
+      for (let x = 0; x < size; x++) {
+        h[row + x] = acc / (2 * r + 1);
+        acc += a[row + Math.min(size - 1, x + r + 1)]! - a[row + Math.max(0, x - r)]!;
+      }
+    }
+    const vt = new Float32Array(size * size);
+    for (let x = 0; x < size; x++) {
+      let acc = 0;
+      for (let y = -r; y <= r; y++) acc += h[Math.min(size - 1, Math.max(0, y)) * size + x]!;
+      for (let y = 0; y < size; y++) {
+        vt[y * size + x] = acc / (2 * r + 1);
+        acc += h[Math.min(size - 1, y + r + 1) * size + x]! - h[Math.max(0, y - r) * size + x]!;
+      }
+    }
+    a = vt;
+  }
+  return a;
+}
+
+/** Box-filtered mip chain down to 1×1 for interleaved `channels`-wide texels (`size` must be a power of two). */
+export function mipChain(level0: Float32Array, size: number, channels: number): Float32Array[] {
+  const levels = [level0];
+  let side = size;
+  let src = level0;
+  while (side > 1) {
+    const half = side >> 1;
+    const dst = new Float32Array(half * half * channels);
+    for (let y = 0; y < half; y++) {
+      for (let x = 0; x < half; x++) {
+        const o = (y * half + x) * channels;
+        const a = (2 * y * side + 2 * x) * channels;
+        const b = a + channels;
+        const c = a + side * channels;
+        const e = c + channels;
+        for (let k = 0; k < channels; k++) dst[o + k] = (src[a + k]! + src[b + k]! + src[c + k]! + src[e + k]!) * 0.25;
+      }
+    }
+    levels.push(dst);
+    src = dst;
+    side = half;
+  }
+  return levels;
+}
+
+/** Paints the die face as crisp coverage (0..1). Returns null when Canvas 2D is unavailable. */
+function paintDie(monogram: string, motif: WaxMotif, size: number): Float32Array | null {
+  if (typeof document === 'undefined') return null;
   let ctx: CanvasRenderingContext2D | null = null;
   try {
-    canvas = document.createElement('canvas');
+    const canvas = document.createElement('canvas');
     canvas.width = size;
     canvas.height = size;
     ctx = canvas.getContext('2d', { willReadFrequently: true });
   } catch {
-    return out;
+    return null;
   }
-  if (!ctx) return out;
+  if (!ctx) return null;
 
-  const cx = size / 2;
-  const cy = size / 2;
-  const r = size * 0.44;
-
+  const c = size / 2;
+  // Die radius in texels; everything below is laid out in fractions of it.
+  const R = DIE_RADIUS * RELIEF_SPAN * size;
   ctx.fillStyle = '#000';
   ctx.fillRect(0, 0, size, size);
   ctx.strokeStyle = '#fff';
@@ -81,118 +218,118 @@ export function buildReliefHeightfield(monogram: string, motif: WaxMotif, size =
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
 
-  // Soft blur gives the embossed relief realistic beveled slopes when differentiated in the shader.
-  try {
-    ctx.filter = `blur(${Math.max(1.2, size * 0.0085)}px)`;
-  } catch {
-    /* some shims ignore filter */
-  }
-
-  // Inner die ring
-  if (motif !== 'none') {
-    ctx.lineWidth = size * 0.018;
+  const ring = (radius: number, width: number) => {
+    ctx.lineWidth = width;
     ctx.beginPath();
-    ctx.arc(cx, cy, r * 0.88, 0, Math.PI * 2);
+    ctx.arc(c, c, radius, 0, Math.PI * 2);
     ctx.stroke();
-  }
+  };
+
+  if (motif !== 'none') ring(R * 0.9, R * 0.045);
 
   if (motif === 'ring') {
-    // Double beaded ring
-    ctx.lineWidth = size * 0.01;
-    ctx.beginPath();
-    ctx.arc(cx, cy, r * 0.77, 0, Math.PI * 2);
-    ctx.stroke();
-    const dots = 24;
-    for (let i = 0; i < dots; i++) {
-      const a = (i / dots) * Math.PI * 2;
-      const dx = cx + Math.cos(a) * r * 0.825;
-      const dy = cy + Math.sin(a) * r * 0.825;
+    ring(R * 0.66, R * 0.025);
+    const beads = 28;
+    for (let i = 0; i < beads; i++) {
+      const a = (i / beads) * Math.PI * 2;
       ctx.beginPath();
-      ctx.arc(dx, dy, size * 0.0085, 0, Math.PI * 2);
+      ctx.arc(c + Math.cos(a) * R * 0.775, c + Math.sin(a) * R * 0.775, R * 0.038, 0, Math.PI * 2);
       ctx.fill();
     }
   } else if (motif === 'wreath') {
-    // Laurel branches curving up both sides, tied at the bottom
+    // Two laurel branches rising from a tie at the bottom, leaves in pairs that shrink towards the tips.
+    // side -1 grows up the left (angle increasing from the bottom), +1 up the right (decreasing).
+    const br = R * 0.74;
     for (const side of [-1, 1]) {
-      ctx.lineWidth = size * 0.011;
+      ctx.lineWidth = R * 0.026;
       ctx.beginPath();
-      const startA = Math.PI * 0.5 + side * 0.14;
-      const endA = -Math.PI * 0.5 - side * 0.16;
-      ctx.arc(cx, cy, r * 0.76, startA, endA, side < 0);
+      ctx.arc(c, c, br, Math.PI * 0.5 - side * 0.2, Math.PI * 0.5 - side * (Math.PI - 0.36), side > 0);
       ctx.stroke();
-
-      const leaves = 9;
+      const leaves = 8;
       for (let i = 0; i < leaves; i++) {
-        const t = (i + 0.6) / (leaves + 0.4);
-        const ang = Math.PI * 0.5 - side * (0.22 + t * (Math.PI - 0.5));
-        const lx = cx + Math.cos(ang) * r * 0.76;
-        const ly = cy + Math.sin(ang) * r * 0.76;
-        const tangent = ang - side * Math.PI * 0.5;
-        for (const spread of [-0.52, 0.52]) {
+        const t = (i + 0.5) / leaves;
+        const ang = Math.PI * 0.5 - side * (0.3 + t * (Math.PI - 0.72));
+        const x = c + Math.cos(ang) * br;
+        const y = c + Math.sin(ang) * br;
+        const along = ang - side * Math.PI * 0.5;
+        const len = R * (0.18 - 0.05 * t);
+        for (const out of [-1, 1]) {
+          const dir = along + out * 0.62;
           ctx.save();
-          ctx.translate(lx, ly);
-          ctx.rotate(tangent + spread);
+          ctx.translate(x, y);
+          ctx.rotate(dir);
           ctx.beginPath();
-          ctx.ellipse(size * 0.026, 0, size * 0.028, size * 0.011, 0, 0, Math.PI * 2);
+          ctx.moveTo(0, 0);
+          ctx.quadraticCurveTo(len * 0.45, -len * 0.42, len, 0);
+          ctx.quadraticCurveTo(len * 0.45, len * 0.42, 0, 0);
           ctx.fill();
           ctx.restore();
         }
       }
     }
-    // Small star at the top crown
-    drawStar(ctx, cx, cy - r * 0.75, 5, size * 0.026, size * 0.011);
+    // Tie knot at the bottom.
+    ctx.beginPath();
+    ctx.ellipse(c, c + br, R * 0.05, R * 0.035, 0, 0, Math.PI * 2);
+    ctx.fill();
   } else if (motif === 'star') {
-    // Eight-point compass star burst behind the monogram
-    const rays = 16;
+    const rays = 24;
     for (let i = 0; i < rays; i++) {
-      const a = (i / rays) * Math.PI * 2;
-      const inner = r * 0.62;
-      const outer = i % 2 === 0 ? r * 0.83 : r * 0.74;
-      ctx.lineWidth = i % 2 === 0 ? size * 0.014 : size * 0.009;
+      const a = (i / rays) * Math.PI * 2 - Math.PI / 2;
+      const long = i % 2 === 0;
+      const inner = R * 0.62;
+      const outer = long ? R * 0.82 : R * 0.74;
+      const half = (long ? 0.045 : 0.03) * R;
+      const nx = -Math.sin(a);
+      const ny = Math.cos(a);
       ctx.beginPath();
-      ctx.moveTo(cx + Math.cos(a) * inner, cy + Math.sin(a) * inner);
-      ctx.lineTo(cx + Math.cos(a) * outer, cy + Math.sin(a) * outer);
-      ctx.stroke();
+      ctx.moveTo(c + Math.cos(a) * inner + nx * half, c + Math.sin(a) * inner + ny * half);
+      ctx.lineTo(c + Math.cos(a) * outer, c + Math.sin(a) * outer);
+      ctx.lineTo(c + Math.cos(a) * inner - nx * half, c + Math.sin(a) * inner - ny * half);
+      ctx.closePath();
+      ctx.fill();
     }
+    ring(R * 0.6, R * 0.022);
   }
 
-  // Monogram in the centre
+  // Monogram, centred on its real ink box when the browser can measure it.
   const text = formatMonogram(monogram);
   const chars = Array.from(text).length;
-  const fontSize = chars === 1 ? size * 0.36 : chars === 2 ? size * 0.25 : size * 0.19;
+  const fontSize = R * (chars === 1 ? 0.98 : chars === 2 ? 0.7 : 0.52);
   ctx.font = `700 ${Math.round(fontSize)}px Georgia, 'Times New Roman', serif`;
   ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(text, cx, cy + fontSize * 0.04);
+  ctx.textBaseline = 'alphabetic';
+  let y = c + fontSize * 0.34;
+  try {
+    const m = ctx.measureText(text);
+    if (m.actualBoundingBoxAscent > 0) y = c + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2;
+  } catch {
+    /* keep the estimate */
+  }
+  ctx.fillText(text, c, y);
 
   try {
     const img = ctx.getImageData(0, 0, size, size).data;
-    for (let i = 0, j = 0; i < out.length; i++, j += 4) {
-      out[i] = img[j] ?? 0;
-    }
+    const out = new Float32Array(size * size);
+    for (let i = 0; i < out.length; i++) out[i] = (img[i * 4] ?? 0) / 255;
+    return out;
   } catch {
-    /* partial canvas shim */
+    return null;
   }
-  return out;
 }
 
-function drawStar(
-  ctx: CanvasRenderingContext2D,
-  cx: number,
-  cy: number,
-  points: number,
-  outerR: number,
-  innerR: number,
-): void {
-  ctx.beginPath();
-  for (let i = 0; i < points * 2; i++) {
-    const r = i % 2 === 0 ? outerR : innerR;
-    const a = (i * Math.PI) / points - Math.PI / 2;
-    const x = cx + Math.cos(a) * r;
-    const y = cy + Math.sin(a) * r;
-    if (i === 0) ctx.moveTo(x, y);
-    else ctx.lineTo(x, y);
+/**
+ * Builds the brass-die relief: the engraving is painted crisply in Canvas 2D, turned into a bevelled
+ * heightfield with an exact distance transform, paired with a wide blur (for cavity shading) and
+ * box-filtered into a mip chain (the shader melts the seal by sampling blurrier levels).
+ */
+export function buildReliefField(monogram: string, motif: WaxMotif, size = RELIEF_SIZE): ReliefField {
+  const coverage = paintDie(monogram, motif, size);
+  const height = coverage ? reliefProfile(insideDistance(coverage, size), size * 0.0125) : new Float32Array(size * size);
+  const wide = blur(height, size, size * 0.02);
+  const rg = new Float32Array(size * size * 2);
+  for (let i = 0; i < size * size; i++) {
+    rg[i * 2] = height[i]!;
+    rg[i * 2 + 1] = wide[i]!;
   }
-  ctx.closePath();
-  ctx.fill();
+  return { size, levels: mipChain(rg, size, 2) };
 }
