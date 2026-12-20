@@ -1336,3 +1336,18 @@ test('wax-seal snaps states under reduced motion and ignores pointer movement', 
   await el.evaluate((n) => (n as WaxSeal).break());
   expect(await el.evaluate((n) => (n as WaxSeal).cracked)).toBe(1);
 });
+
+test('wax-seal is a keyboard-operable button while interactive', async ({ page }) => {
+  await page.goto('effects/wax-seal.html');
+  const el = page.locator('#effect');
+  await expect(el).toHaveAttribute('role', 'button');
+  await expect(el).toHaveAttribute('tabindex', '0');
+  await expect(el).toHaveAttribute('aria-label', 'Wax seal V, sealed');
+  await el.focus();
+  await page.keyboard.press('Enter');
+  await expect(el).toHaveAttribute('state', 'broken');
+  await expect(el).toHaveAttribute('aria-label', 'Wax seal V, broken open');
+  await expect(page.locator('#ws-status')).toHaveText('state: broken');
+  await page.keyboard.press(' ');
+  await expect(el).toHaveAttribute('state', 'stamped');
+});
