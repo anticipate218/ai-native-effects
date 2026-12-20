@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Wax Seal · AI Native Effects</title>
-    <meta name="description" content="A 3D poured sealing-wax emblem in WebGL2 with embossed brass-die relief, metallic gold rubbing, interactive studio light and a 3-way fracture." />
+    <meta name="description" content="Glossy poured sealing wax in WebGL2: a bevelled brass-die engraving, a studio softbox that follows the pointer, and a seal that cracks into three shards and melts back." />
     <meta property="og:title" content="Wax Seal · AI Native Effects" />
     <meta property="og:image" content="https://anticipate218.github.io/ai-native-effects/media/wax-seal.png" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -39,7 +39,7 @@
       <div class="pg-head">
         <div class="crumbs"><a href="../">Effects</a> / UI FX</div>
         <h1>Wax Seal</h1>
-        <p class="lead">A 3D poured sealing-wax emblem in WebGL2: organic puddle edges, embossed brass-die relief with metallic gold rubbing, interactive studio lighting, and a 3-way brittle fracture on click.</p>
+        <p class="lead">Glossy poured sealing wax in WebGL2: a brass die presses a bevelled monogram and border into it, a studio softbox follows the pointer, and a click (or Enter) cracks it into three shards that can melt back and be stamped again.</p>
       </div>
 
       <div class="pg">
@@ -77,15 +77,15 @@
           <table>
             <thead><tr><th scope="col">Attribute</th><th scope="col">Values</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead>
             <tbody>
-              <tr><td><code>monogram</code></td><td>1–3 chars</td><td><code>A</code></td><td>Embossed centre monogram.</td></tr>
+              <tr><td><code>monogram</code></td><td>1–3 chars</td><td><code>A</code></td><td>Monogram engraved in the centre of the die.</td></tr>
               <tr><td><code>motif</code></td><td><code>wreath</code> <code>ring</code> <code>star</code> <code>none</code></td><td><code>wreath</code></td><td>Brass-die border ornament.</td></tr>
               <tr><td><code>state</code></td><td><code>molten</code> <code>stamped</code> <code>broken</code></td><td><code>stamped</code></td><td>Seal lifecycle state.</td></tr>
               <tr><td><code>color</code></td><td>any CSS color</td><td><code>#8f1d24</code></td><td>Wax body color.</td></tr>
               <tr><td><code>accent</code></td><td>any CSS color</td><td><code>#e4b96b</code></td><td>Metallic rubbing color on raised relief.</td></tr>
               <tr><td><code>gold</code></td><td><code>0</code>–<code>1</code></td><td><code>0.45</code></td><td>Amount of metallic rubbing on raised relief.</td></tr>
               <tr><td><code>gloss</code></td><td><code>0</code>–<code>1</code></td><td><code>0.68</code></td><td>Wax surface glossiness.</td></tr>
-              <tr><td><code>duration</code></td><td><code>100</code>–<code>4000</code> ms</td><td><code>650</code></td><td>Stamp / fracture transition duration.</td></tr>
-              <tr><td><code>interactive</code></td><td><code>true</code> <code>false</code></td><td><code>true</code></td><td>Enable pointer light tracking and click-to-toggle.</td></tr>
+              <tr><td><code>duration</code></td><td><code>100</code>–<code>4000</code> ms</td><td><code>650</code></td><td>Stamp, melt and fracture transition duration.</td></tr>
+              <tr><td><code>interactive</code></td><td><code>true</code> <code>false</code></td><td><code>true</code></td><td>Pointer-driven light, press feedback, and click / Enter / Space to stamp or break.</td></tr>
               <tr><td><code>seed</code></td><td><code>0</code>–<code>9999</code></td><td><code>1</code></td><td>Deterministic puddle lobes and fracture angles.</td></tr>
               <tr><td><code>size</code></td><td>CSS length</td><td><code>220px</code></td><td>Width and height.</td></tr>
               <tr><td><code>speed</code></td><td><code>0</code>–<code>5</code></td><td><code>1</code></td><td>Animation time scale.</td></tr>

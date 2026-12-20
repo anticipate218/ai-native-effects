@@ -200,7 +200,7 @@ AI Native Effects is a library of small, production-ready components built for e
     <td width="50%" valign="top">
       <a href="https://anticipate218.github.io/ai-native-effects/effects/wax-seal.html"><img src="site/public/media/wax-seal.gif" alt="Wax Seal" width="100%"></a>
       <br><b><a href="https://anticipate218.github.io/ai-native-effects/effects/wax-seal.html">Wax Seal</a></b> · <code>&lt;ane-wax-seal&gt;</code> · <sub>UI FX</sub>
-      <br><sub>A 3D poured sealing-wax emblem in WebGL2: organic puddle edges, embossed brass-die relief with metallic gold rubbing, interactive studio lighting, and a 3-way brittle fracture on click.</sub>
+      <br><sub>Glossy poured sealing wax in WebGL2: a brass die presses a bevelled monogram and border into it, a studio softbox follows the pointer, and a click (or Enter) cracks it into three shards that can melt back and be stamped again.</sub>
       <br><sub><a href="https://anticipate218.github.io/ai-native-effects/effects/wax-seal.html">Playground</a> · <a href="docs/effects/wax-seal.md">Docs</a> · <a href="src/effects/wax-seal">Source</a></sub>
     </td>
     <td width="50%"></td>

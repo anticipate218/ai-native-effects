@@ -6,11 +6,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
-## [0.27.0] - 2026-12-19
+## [0.27.0] - 2026-12-20
 
 ### Added
 
-- `<ane-wax-seal>` (Wax Seal, UI FX): a 3D poured sealing-wax emblem rendered in WebGL2. Organic harmonic puddle edges, a procedural Canvas 2D brass-die relief heightfield (laurel wreath, beaded ring, compass star or plain border around a 1–3 character serif monogram), subsurface scattering, metallic gold rubbing on raised peaks, interactive studio lighting and press feedback, and a 3-way brittle fracture animation (`molten`, `stamped`, `broken`). Includes `stamp()`, `break()`, `reset()`, `ane-wax-seal-change`, reduced-motion instant state snap, idle-skip, and a Canvas 2D fallback.
+- `<ane-wax-seal>` (Wax Seal, UI FX): glossy poured sealing wax rendered in WebGL2. A brass die presses a bevelled engraving into the wax (a 1–3 character serif monogram inside a laurel wreath, beaded ring, sunburst or no border): the die face is painted in Canvas 2D, turned into a heightfield with an exact distance transform and uploaded as a mipmapped RG16F texture. Product-shot lighting: a key softbox that follows the pointer and a fill, both reflected with Fresnel, light scattering through thin wax, cavity and die-wall occlusion, gold rubbed onto the raised engraving, and a warm contact and cast shadow on the paper. A click, Enter or Space cracks the seal into three shards with kinked brittle cracks, bevelled broken edges and their own shadows; `reset()` melts it back into a molten dome (the engraving softens through blurrier mip levels) and `stamp()` presses it again. Attributes `state` (`molten` | `stamped` | `broken`), `monogram`, `motif`, `color`, `accent`, `gold`, `gloss`, `duration`, `interactive`, `seed`, `quality`, `label`; event `ane-wax-seal-change`; button semantics while interactive, reduced-motion state snap, no redraws while idle, and a Canvas 2D fallback. Playground and a Maison Vélin invitation scene (envelope with flap, ribbon and seal).
 
 ## [0.26.0] - 2026-12-18
 

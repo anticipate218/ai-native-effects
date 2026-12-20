@@ -434,8 +434,8 @@
       "title": "Wax Seal",
       "titleZh": "火漆印章",
       "series": "UI FX",
-      "summary": "A 3D poured sealing-wax emblem in WebGL2: organic puddle edges, embossed brass-die relief with metallic gold rubbing, interactive studio lighting, and a 3-way brittle fracture on click.",
-      "summaryZh": "基于 WebGL2 的 3D 浇铸火漆印章：不规则蜡液边缘、黄铜印模浮雕与金属描金、交互式灯光跟随，以及点击后的三瓣脆性碎裂。",
+      "summary": "Glossy poured sealing wax in WebGL2: a brass die presses a bevelled monogram and border into it, a studio softbox follows the pointer, and a click (or Enter) cracks it into three shards that can melt back and be stamped again.",
+      "summaryZh": "WebGL2 渲染的浇铸火漆印章：黄铜印模压出带倒角的字母与花纹，光泽蜡面映出跟随指针的柔光箱；点击（或回车）裂成三瓣，还能熔回蜡滴重新盖印。",
       "tech": [
         "WebGL2",
         "Web Component"

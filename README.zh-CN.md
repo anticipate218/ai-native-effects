@@ -196,7 +196,7 @@ AI Native Effects 专门为这些时刻提供小而可用于生产的组件。�
     <td width="50%" valign="top">
       <a href="https://anticipate218.github.io/ai-native-effects/effects/wax-seal.html"><img src="site/public/media/wax-seal.gif" alt="火漆印章" width="100%"></a>
       <br><b><a href="https://anticipate218.github.io/ai-native-effects/effects/wax-seal.html">火漆印章</a></b> · <code>&lt;ane-wax-seal&gt;</code> · <sub>UI FX</sub>
-      <br><sub>基于 WebGL2 的 3D 浇铸火漆印章：不规则蜡液边缘、黄铜印模浮雕与金属描金、交互式灯光跟随，以及点击后的三瓣脆性碎裂。</sub>
+      <br><sub>WebGL2 渲染的浇铸火漆印章：黄铜印模压出带倒角的字母与花纹，光泽蜡面映出跟随指针的柔光箱；点击（或回车）裂成三瓣，还能熔回蜡滴重新盖印。</sub>
       <br><sub><a href="https://anticipate218.github.io/ai-native-effects/effects/wax-seal.html">在线演示</a> · <a href="docs/zh-CN/effects/wax-seal.md">文档</a> · <a href="src/effects/wax-seal">源码</a></sub>
     </td>
     <td width="50%"></td>
