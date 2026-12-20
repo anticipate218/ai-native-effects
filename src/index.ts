@@ -32,3 +32,4 @@ export * from './effects/fog-glass';
 export * from './effects/exploded-stack';
 export * from './effects/caustics';
 export * from './effects/knit';
+export * from './effects/wax-seal';

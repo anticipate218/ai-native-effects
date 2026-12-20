@@ -1272,3 +1272,82 @@ test('knit shows the finished fabric at once under reduced motion and never dent
   expect(took).toBeLessThan(100);
   expect(await el.evaluate((n) => [(n as Knit).knitted, (n as Knit).chart!.text!.lines])).toEqual([1, ['JOY']]);
 });
+
+type WaxSeal = HTMLElement & {
+  webgl: boolean;
+  state: 'molten' | 'stamped' | 'broken';
+  stamped: number;
+  cracked: number;
+  frames: number;
+  stamp(): void;
+  break(): void;
+  reset(): void;
+};
+
+test('wax-seal renders in WebGL, reacts to pointer & click, and updates via controls', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (err) => errors.push(err.message));
+  await page.goto('effects/wax-seal.html');
+  const el = page.locator('#effect');
+  await el.scrollIntoViewIfNeeded();
+  expect(await el.evaluate((n) => (n as WaxSeal).webgl)).toBe(true);
+  await expect.poll(() => el.evaluate((n) => (n as WaxSeal).stamped)).toBe(1);
+  await expect.poll(() => el.evaluate((n) => (n as WaxSeal).cracked)).toBe(0);
+
+  // Click breaks the seal.
+  const box = (await el.boundingBox())!;
+  await page.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.5);
+  await page.mouse.down();
+  await page.mouse.up();
+  await expect(el).toHaveAttribute('state', 'broken');
+  await expect.poll(() => el.evaluate((n) => (n as WaxSeal).cracked), { timeout: 10_000 }).toBe(1);
+
+  // Playground buttons pour molten and stamp die.
+  await page.locator('#ws-pour').click();
+  await expect(el).toHaveAttribute('state', 'molten');
+  await expect.poll(() => el.evaluate((n) => (n as WaxSeal).stamped), { timeout: 10_000 }).toBe(0);
+  await page.locator('#ws-stamp').click();
+  await expect(el).toHaveAttribute('state', 'stamped');
+  await expect.poll(() => el.evaluate((n) => (n as WaxSeal).stamped), { timeout: 10_000 }).toBe(1);
+
+  // Monogram input and palette preset update attributes.
+  await page.locator('#ws-mono').fill('ab');
+  await page.locator('#ws-apply').click();
+  await expect(el).toHaveAttribute('monogram', 'ab');
+  await page.getByRole('button', { name: 'Forest' }).click();
+  await expect(el).toHaveAttribute('color', '#1f4d3a');
+  expect(errors).toEqual([]);
+});
+
+test('wax-seal snaps states under reduced motion and ignores pointer movement', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('effects/wax-seal.html');
+  const el = page.locator('#effect');
+  await el.scrollIntoViewIfNeeded();
+  expect(await el.evaluate((n) => (n as WaxSeal).webgl)).toBe(true);
+  await page.waitForTimeout(250);
+  const before = await el.evaluate((n) => (n as WaxSeal).frames);
+  expect(before).toBeGreaterThan(0);
+  const box = (await el.boundingBox())!;
+  await page.mouse.move(box.x + box.width * 0.3, box.y + box.height * 0.3);
+  await page.mouse.move(box.x + box.width * 0.7, box.y + box.height * 0.7);
+  await page.waitForTimeout(250);
+  expect(await el.evaluate((n) => (n as WaxSeal).frames)).toBe(before);
+  await el.evaluate((n) => (n as WaxSeal).break());
+  expect(await el.evaluate((n) => (n as WaxSeal).cracked)).toBe(1);
+});
+
+test('wax-seal is a keyboard-operable button while interactive', async ({ page }) => {
+  await page.goto('effects/wax-seal.html');
+  const el = page.locator('#effect');
+  await expect(el).toHaveAttribute('role', 'button');
+  await expect(el).toHaveAttribute('tabindex', '0');
+  await expect(el).toHaveAttribute('aria-label', 'Wax seal V, sealed');
+  await el.focus();
+  await page.keyboard.press('Enter');
+  await expect(el).toHaveAttribute('state', 'broken');
+  await expect(el).toHaveAttribute('aria-label', 'Wax seal V, broken open');
+  await expect(page.locator('#ws-status')).toHaveText('state: broken');
+  await page.keyboard.press(' ');
+  await expect(el).toHaveAttribute('state', 'stamped');
+});
