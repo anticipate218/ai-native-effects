@@ -18,11 +18,13 @@ const HERO = `
     .mv .meta { margin-top:24px; display:flex; gap:24px; border-top:1px solid rgba(35,27,22,.12); padding-top:16px; }
     .mv .meta b { display:block; font:400 18px/1 Georgia, 'Times New Roman', serif; }
     .mv .meta span { display:block; margin-top:5px; font:600 9px/1 ui-monospace,'Cascadia Mono',Consolas,monospace; letter-spacing:.14em; color:#7c6d62; }
-    .mv .env { position:absolute; left:386px; top:76px; width:376px; height:324px; border-radius:14px; background:#e8decb; box-shadow: 0 28px 54px -30px rgba(35,27,22,.48), inset 0 0 0 1px rgba(35,27,22,.1); overflow:hidden; }
-    .mv .flap { position:absolute; left:-40px; right:-40px; top:-110px; height:280px; background:linear-gradient(180deg, #f3ecdf 0%, #e5dac5 100%); transform:rotate(0deg); clip-path: polygon(0 0, 100% 0, 50% 100%); box-shadow: 0 10px 24px -10px rgba(35,27,22,.28); }
-    .mv .crease-l { position:absolute; left:0; top:0; width:50%; height:170px; border-bottom:1px solid rgba(35,27,22,.08); transform-origin:0 0; transform:skewY(22deg); pointer-events:none; }
-    .mv .crease-r { position:absolute; right:0; top:0; width:50%; height:170px; border-bottom:1px solid rgba(35,27,22,.08); transform-origin:100% 0; transform:skewY(-22deg); pointer-events:none; }
-    .mv .seal-slot { position:absolute; left:50%; top:166px; transform:translate(-50%, -50%); width:176px; height:176px; display:flex; align-items:center; justify-content:center; }
+    .mv .env { position:absolute; left:386px; top:76px; width:376px; height:324px; border-radius:12px; background-color:#e9dfcc; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .27 0 0 0 0 .2 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"), linear-gradient(180deg, #ebe2d0 0%, #e4d8c2 100%); box-shadow: 0 34px 60px -34px rgba(35,27,22,.55), 0 2px 5px rgba(35,27,22,.08), inset 0 0 0 1px rgba(35,27,22,.08); overflow:hidden; }
+    .mv .folds { position:absolute; inset:0; width:100%; height:100%; }
+    .mv .flap-wrap { position:absolute; inset:0; filter: drop-shadow(0 7px 9px rgba(70,45,25,.2)) drop-shadow(0 1px 1px rgba(70,45,25,.22)); }
+    .mv .flap { position:absolute; left:0; right:0; top:0; height:178px; background-color:#efe6d5; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .27 0 0 0 0 .2 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"), linear-gradient(180deg, #f4ede0 0%, #ebe1ce 100%); clip-path: polygon(0 0, 100% 0, 50% 100%); }
+    .mv .ribbon { position:absolute; left:0; right:0; top:156px; height:22px; background: linear-gradient(180deg, #6d1218 0%, #8f1d24 22%, #a3323a 45%, #8a1b22 70%, #5e0f14 100%); box-shadow: 0 3px 6px -2px rgba(50,20,15,.35); }
+    .mv .ribbon::after { content:''; position:absolute; left:0; right:0; top:4px; height:1px; background:rgba(255,220,210,.18); }
+    .mv .seal-slot { position:absolute; left:50%; top:167px; transform:translate(-50%, -50%); width:206px; height:206px; display:flex; align-items:center; justify-content:center; }
     .mv .badge { position:absolute; left:20px; bottom:18px; padding:6px 11px; border-radius:999px; background:rgba(242,235,224,.88); border:1px solid rgba(35,27,22,.14); font:700 9.5px/1 ui-monospace,'Cascadia Mono',Consolas,monospace; letter-spacing:.14em; color:#5a4d44; }
     .mv .badge.broken { color:#8f1d24; border-color:rgba(143,29,36,.3); }
     .mv .reseal { position:absolute; right:20px; bottom:18px; padding:6px 12px; border-radius:999px; background:#231b16; color:#f4ede1; font:600 10.5px/1 ui-sans-serif,system-ui,sans-serif; }
@@ -43,9 +45,11 @@ const HERO = `
       </div>
     </div>
     <div class="env">
-      <div class="flap"></div>
+      <svg class="folds" viewBox="0 0 376 324" preserveAspectRatio="none" aria-hidden="true"><path d="M0 324 L188 182 L376 324 Z" fill="rgba(255,250,240,.22)" stroke="rgba(35,27,22,.10)" stroke-width="1"/><path d="M0 18 L150 170 M376 18 L226 170" stroke="rgba(35,27,22,.07)" stroke-width="1" fill="none"/></svg>
+      <div class="ribbon"></div>
+      <div class="flap-wrap"><div class="flap"></div></div>
       <div class="seal-slot">
-        <ane-wax-seal monogram="V" color="#8f1d24" accent="#e4b96b" motif="wreath" gold="0.52" gloss="0.74" seed="7" state="stamped" duration="580" style="--ane-size:176px"></ane-wax-seal>
+        <ane-wax-seal monogram="V" color="#8f1d24" accent="#e4b96b" motif="wreath" gold="0.52" gloss="0.74" seed="7" state="stamped" duration="580" style="--ane-size:206px"></ane-wax-seal>
       </div>
       <span class="badge">SEALED · INTACT</span>
       <span class="reseal">Reseal</span>
@@ -88,10 +92,10 @@ const scene: Scene = {
     const cy = 242;
 
     const steps: Array<[number, () => void]> = [
-      [200, () => { setCursor(510, 195); sendPointer('pointermove', 510, 195); }],
-      [600, () => { setCursor(545, 210); sendPointer('pointermove', 545, 210); }],
-      [1000, () => { setCursor(605, 225); sendPointer('pointermove', 605, 225); }],
-      [1400, () => { setCursor(615, 268); sendPointer('pointermove', 615, 268); }],
+      [200, () => { setCursor(504, 186); sendPointer('pointermove', 504, 186); }],
+      [600, () => { setCursor(560, 164); sendPointer('pointermove', 560, 164); }],
+      [1000, () => { setCursor(632, 190); sendPointer('pointermove', 632, 190); }],
+      [1400, () => { setCursor(650, 268); sendPointer('pointermove', 650, 268); }],
       [1750, () => { setCursor(cx, cy); sendPointer('pointermove', cx, cy); }],
       [1950, () => { sendPointer('pointerdown', cx, cy); }],
       [2120, () => {
@@ -109,7 +113,7 @@ const scene: Scene = {
         seal.stamp();
         badge.textContent = 'SEALED · INTACT';
       }],
-      [6100, () => { setCursor(540, 220); sendPointer('pointermove', 540, 220); }],
+      [6100, () => { setCursor(518, 196); sendPointer('pointermove', 518, 196); }],
       [6700, () => { sendPointer('pointerleave', 780, 400); setCursor(780, 400, false); }],
     ];
 
