@@ -1351,3 +1351,112 @@ test('wax-seal is a keyboard-operable button while interactive', async ({ page }
   await page.keyboard.press(' ');
   await expect(el).toHaveAttribute('state', 'stamped');
 });
+
+type Shelf = HTMLElement & {
+  state: string;
+  openIndex: number;
+  progress: number;
+  leans: number[];
+  open(index: number): void;
+  close(): void;
+};
+const shelfState = (n: Element) => {
+  const s = n as Shelf;
+  return { state: s.state, open: s.openIndex, leans: s.leans, focus: s.shadowRoot!.activeElement?.className ?? '' };
+};
+
+test('bookshelf: a click takes a book down, the neighbour leans, the page works, and it goes back', async ({ page }) => {
+  const errors = collectErrors(page);
+  await page.goto('effects/bookshelf.html');
+  const el = page.locator('#effect');
+  await el.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(300);
+  expect((await el.evaluate(shelfState)).state).toBe('closed');
+
+  // A real click on the fifth spine. Re-aim after scrolling (mobile controls can scroll the page).
+  const spine = el.locator('.spine').nth(4);
+  await spine.scrollIntoViewIfNeeded();
+  const box = (await spine.boundingBox())!;
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height * 0.45);
+  await expect.poll(async () => (await el.evaluate(shelfState)).state, { timeout: 10_000 }).toBe('open');
+  const open = await el.evaluate(shelfState);
+  expect(open.open).toBe(4);
+  // The next book tipped left into the gap and rests there; nothing else moved.
+  expect(open.leans[5]).toBeLessThan(-0.05);
+  expect(open.leans.filter((l, i) => i !== 5).every((l) => l === 0)).toBe(true);
+  await expect(spine).toHaveAttribute('aria-expanded', 'true');
+
+  // The page is ordinary, usable HTML. (A real pointer click: Playwright's actionability probe retargets
+  // hits on slotted content inside 3D layers to the shadow host.)
+  const add = page.locator('article.pick').nth(4).getByRole('button', { name: 'Add to bag' });
+  await expect(add).toBeVisible();
+  await el.evaluate((n) => n.scrollIntoView({ block: 'center' }));
+  // Wider CI fonts can push the button below the page fold: scroll the page (a scroller) to it.
+  await add.evaluate((n) => n.scrollIntoView({ block: 'nearest', inline: 'nearest' }));
+  await page.waitForTimeout(200);
+  const addBox = (await add.boundingBox())!;
+  await page.mouse.click(addBox.x + addBox.width / 2, addBox.y + addBox.height / 2);
+  await expect(page.locator('article.pick').nth(4).locator('button')).toHaveAttribute('aria-pressed', 'true');
+  expect((await el.evaluate(shelfState)).state).toBe('open');
+
+  // Escape puts it back and returns focus to its spine; the neighbour stands up again.
+  await page.keyboard.press('Escape');
+  await expect.poll(async () => (await el.evaluate(shelfState)).state, { timeout: 10_000 }).toBe('closed');
+  const closed = await el.evaluate(shelfState);
+  expect(closed.leans.every((l) => l === 0)).toBe(true);
+  expect(closed.focus).toContain('spine');
+  await expect(spine).toHaveAttribute('aria-expanded', 'false');
+
+  // Keyboard: arrows move along the shelf (roving focus), Enter opens, the close button closes.
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowRight');
+  expect(await el.locator('.spine').nth(6).getAttribute('tabindex')).toBe('0');
+  await page.keyboard.press('Enter');
+  await expect.poll(async () => (await el.evaluate(shelfState)).open, { timeout: 10_000 }).toBe(6);
+  await expect.poll(async () => (await el.evaluate(shelfState)).state, { timeout: 10_000 }).toBe('open');
+  await el.getByRole('button', { name: 'Close Paper Boats' }).click();
+  await expect.poll(async () => (await el.evaluate(shelfState)).state, { timeout: 10_000 }).toBe('closed');
+  expect(errors).toEqual([]);
+});
+
+test('bookshelf: playground buttons and controls drive it; a click beside an open book closes it', async ({ page }) => {
+  const errors = collectErrors(page);
+  await page.goto('effects/bookshelf.html');
+  const el = page.locator('#effect');
+  await el.scrollIntoViewIfNeeded();
+  await page.locator('#surprise').click();
+  await expect.poll(async () => (await el.evaluate(shelfState)).state, { timeout: 10_000 }).toBe('open');
+  await expect(page.locator('#event-log')).toContainText('open');
+  // Click the wall near the top-left corner, beside the book (centred first, clear of the sticky header).
+  await el.evaluate((n) => n.scrollIntoView({ block: 'center' }));
+  await page.waitForTimeout(200);
+  const box = (await el.boundingBox())!;
+  await page.mouse.click(box.x + 10, box.y + 30);
+  await expect.poll(async () => (await el.evaluate(shelfState)).state, { timeout: 10_000 }).toBe('closed');
+  // Turning the lean off keeps the neighbours upright.
+  await el.evaluate((n) => n.setAttribute('lean', 'off'));
+  await el.evaluate((n) => (n as Shelf).open(2));
+  await expect.poll(async () => (await el.evaluate(shelfState)).state, { timeout: 10_000 }).toBe('open');
+  expect((await el.evaluate(shelfState)).leans.every((l) => l === 0)).toBe(true);
+  await page.locator('#close').click();
+  await expect.poll(async () => (await el.evaluate(shelfState)).state, { timeout: 10_000 }).toBe('closed');
+  expect(errors).toEqual([]);
+});
+
+test('bookshelf opens and closes at once under reduced motion and never nudges on hover', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('effects/bookshelf.html');
+  const el = page.locator('#effect');
+  await el.scrollIntoViewIfNeeded();
+  const spine = el.locator('.spine').nth(2);
+  const before = await spine.evaluate((n) => (n.parentElement as HTMLElement).style.transform);
+  const box = (await spine.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.waitForTimeout(300);
+  expect(await spine.evaluate((n) => (n.parentElement as HTMLElement).style.transform)).toBe(before);
+  // Opening is a state change, not an animation.
+  await el.evaluate((n) => (n as Shelf).open(2));
+  expect(await el.evaluate((n) => [(n as Shelf).state, (n as Shelf).progress])).toEqual(['open', 1]);
+  await el.evaluate((n) => (n as Shelf).close());
+  expect(await el.evaluate((n) => (n as Shelf).state)).toBe('closed');
+});

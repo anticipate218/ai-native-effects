@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Bookshelf · AI Native Effects</title>
+    <meta name="description" content="A row of real 3D books on a wooden shelf: hover nudges a book forward, a click hooks it off the shelf, the neighbour tips into the gap, and the book turns its cover to you and opens on your own content. Accessible Web Component, no dependencies." />
+    <meta property="og:title" content="Bookshelf · AI Native Effects" />
+    <meta property="og:image" content="https://anticipate218.github.io/ai-native-effects/media/bookshelf.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#070914" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../shared/site.css" />
+    <style>
+      .viewport.bleed.bs-stage { padding: 0; overflow: hidden; display: block; background: #17211c; }
+      #effect { height: 460px; }
+      .bs-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; padding: 14px 16px 6px; color: #f3eadb; }
+      .bs-log { margin: 0; padding: 4px 16px 16px; text-align: center; font-size: 12.5px; color: var(--muted, #a6a9c8); }
+      .bs-log code { color: #e2bf6e; }
+    </style>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="logo" href="../">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 7V3.5" stroke="#b9a8ff" stroke-width="2" stroke-linecap="round" /><circle cx="16" cy="3.5" r="2.2" fill="#5ef2ff" /><rect x="3" y="7" width="26" height="22" rx="9" fill="#8f75ff" /><rect x="7" y="11" width="18" height="13" rx="6" fill="#0b0e24" /><rect x="11" y="14" width="3" height="6" rx="1.5" fill="#5ef2ff" /><rect x="18" y="14" width="3" height="6" rx="1.5" fill="#5ef2ff" /></svg>
+          AI Native Effects
+        </a>
+        <nav class="nav" aria-label="Main">
+          <a href="../#effects">Effects</a>
+          <a class="hide-sm" href="https://github.com/anticipate218/ai-native-effects/blob/main/docs/zh-CN/effects/bookshelf.md" lang="zh-CN">中文文档</a>
+          <a href="https://github.com/anticipate218/ai-native-effects">GitHub</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main" class="wrap">
+      <div class="pg-head">
+        <div class="crumbs"><a href="../">Effects</a> / UI FX</div>
+        <h1>Bookshelf</h1>
+        <p class="lead">
+          A row of real 3D books on a wooden shelf. Hover nudges a book forward; a click hooks it off the shelf, the
+          neighbour tips into the gap and comes to rest against the next book, and the book turns its cover to you and
+          opens on its own content: ordinary HTML, links and buttons included. Escape, the close button or a click beside
+          it puts it back.
+        </p>
+      </div>
+
+      <div class="pg">
+        <div class="panel viewport bleed bs-stage" id="viewport">
+          <ane-bookshelf id="effect" label="Staff picks" plate="Marginalia"></ane-bookshelf>
+          <div class="bs-bar">
+            <button type="button" class="btn small" id="surprise">Open a random book</button>
+            <button type="button" class="btn small" id="close">Put it back</button>
+          </div>
+          <p class="bs-log" id="event-log">Click a spine, or focus the shelf and use the arrow keys and Enter.</p>
+        </div>
+        <aside class="panel controls" aria-label="Controls">
+          <div id="controls" style="display: grid; gap: 18px"></div>
+        </aside>
+        <div class="panel code" id="code"></div>
+      </div>
+
+      <section class="api" aria-labelledby="api-title">
+        <h2 id="api-title">API</h2>
+        <h3>Book elements</h3>
+        <p>Every child element is one book: its <code>data-*</code> attributes dress the spine and cover, and the element itself is the first page.</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Book data attributes table">
+          <table>
+            <thead><tr><th scope="col">Attribute</th><th scope="col">Values</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead>
+            <tbody>
+              <tr><td><code>data-title</code>, <code>data-author</code></td><td>text</td><td>first heading</td><td>Printed on the spine (the surname) and the cover.</td></tr>
+              <tr><td><code>data-color</code>, <code>data-ink</code></td><td>CSS colours</td><td>from <code>seed</code></td><td>Cloth colour and the colour of the lettering (gold foil on dark cloth by default).</td></tr>
+              <tr><td><code>data-style</code></td><td><code>cloth</code> <code>leather</code> <code>jacket</code> <code>paper</code></td><td>from <code>seed</code></td><td>Binding: foil-stamped cloth, leather with raised bands, a two-tone dust jacket or a paperback.</td></tr>
+              <tr><td><code>data-motif</code></td><td><code>sun</code> <code>moon</code> <code>waves</code> <code>peaks</code> <code>rings</code> <code>star</code></td><td>from <code>seed</code></td><td>Cover emblem (drawn in CSS).</td></tr>
+              <tr><td><code>data-cover</code></td><td>image URL</td><td>none</td><td>Use an image as the front cover instead.</td></tr>
+              <tr><td><code>data-width</code>, <code>data-height</code></td><td>px, <code>0.6</code>–<code>1</code></td><td>from <code>seed</code></td><td>Spine thickness, and height relative to <code>book-height</code>.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>Shelf attributes</h3>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Attributes table">
+          <table>
+            <thead><tr><th scope="col">Attribute</th><th scope="col">Values</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead>
+            <tbody>
+              <tr><td><code>book-height</code></td><td>px</td><td>half the height</td><td>Height of the tallest books.</td></tr>
+              <tr><td><code>open-scale</code></td><td><code>1</code>–<code>3</code></td><td><code>1.5</code></td><td>How much an open book is enlarged (capped so it fits).</td></tr>
+              <tr><td><code>duration</code></td><td>ms</td><td><code>1500</code></td><td>Time to take a book out and open it (putting it back is a little quicker).</td></tr>
+              <tr><td><code>tilt</code>, <code>parallax</code></td><td><code>0</code>–<code>30</code>, <code>0</code>–<code>1</code></td><td><code>9</code>, <code>0.5</code></td><td>Camera look-down in degrees; how much the shelf turns with the pointer.</td></tr>
+              <tr><td><code>lean</code>, <code>bookends</code></td><td><code>on</code> <code>off</code></td><td><code>on</code></td><td>Neighbours tip into the gap; iron bookends at both ends.</td></tr>
+              <tr><td><code>wall</code>, <code>wood</code>, <code>foil</code></td><td>CSS colours</td><td>green, walnut, gold</td><td>Theme colours (also <code>--ane-shelf-wall</code>, <code>--ane-shelf-wood</code>, <code>--ane-shelf-foil</code>).</td></tr>
+              <tr><td><code>open</code></td><td>index</td><td>none</td><td>Opens that book (an input; the element does not write it back).</td></tr>
+              <tr><td><code>plate</code></td><td>text</td><td>none</td><td>Name on an “Ex libris” bookplate inside every front cover.</td></tr>
+              <tr><td><code>label</code>, <code>seed</code></td><td>text, integer</td><td><code>Bookshelf</code>, <code>3</code></td><td>Accessible name of the shelf; seed for books without their own data.</td></tr>
+              <tr><td><code>size</code>, <code>speed</code>, <code>motion</code></td><td>CSS length, <code>0</code>–<code>5</code>, <code>auto</code> <code>reduce</code> <code>full</code></td><td><code>440px</code>, <code>1</code>, <code>auto</code></td><td>Height, time scale, reduced-motion override.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>JavaScript</h3>
+        <p><code>open(index)</code>, <code>close()</code>, <code>toggle(index)</code>; read-only <code>state</code> (<code>closed</code> · <code>opening</code> · <code>open</code> · <code>closing</code>), <code>openIndex</code>, <code>progress</code>, <code>books</code>. Event <code>ane-bookshelf-change</code> with <code>detail: { index, state }</code>.</p>
+        <div class="downloads">
+          <a class="btn small" href="../media/bookshelf.gif">GIF</a>
+          <a class="btn small" href="../media/bookshelf.mp4">MP4</a>
+          <a class="btn small" href="https://github.com/anticipate218/ai-native-effects/blob/main/docs/effects/bookshelf.md">Full docs</a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <span>MIT License · © 2026 anticipate218</span>
+        <span><a href="https://github.com/anticipate218/ai-native-effects/tree/main/src/effects/bookshelf">View source</a></span>
+      </div>
+    </footer>
+    <script type="module" src="./bookshelf.ts"></script>
+  </body>
+</html>

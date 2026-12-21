@@ -6,6 +6,12 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.28.0] - 2026-12-21
+
+### Added
+
+- `<ane-bookshelf>` (Bookshelf, UI FX): a row of real CSS 3D books on a wooden shelf. Every child element is a book: `data-title`, `data-author`, `data-color`, `data-ink`, `data-style` (`cloth` foil-stamped cloth, `leather` with raised bands, `jacket` two-tone dust jacket, `paper` paperback), `data-motif`, `data-cover`, `data-width` and `data-height` dress the spine and cover, and the element itself becomes the first page. Hover (or keyboard focus) nudges a book forward; a click, Enter or `open(i)` hooks it off the shelf by its spine, slides it out, turns its cover to you, enlarges it and swings the cover open on the page, in one continuous path that closing runs backwards. The neighbour falls into the gap like a rigid rod and comes to rest against the next book or a bookend; the returning book pushes it upright. Spines are typeset by measurement (one line, two lines on thick spines, or shrunk; surnames only where they fit), every face is shaded from a lamp as the book turns, the endpaper carries a trellis print and an optional "Ex libris" bookplate (`plate`), and books are built at their open size so the open page renders 1:1 with crisp text. Attributes `book-height`, `open-scale`, `duration`, `tilt`, `parallax`, `lean`, `bookends`, `wall`, `wood`, `foil`, `open`, `label`, `seed`; `close()`, `toggle()`, `state`, `openIndex`, `progress`, `books`, `leans`; event `ane-bookshelf-change`. Spines are real buttons with roving arrow-key focus, focus moves into the page and back, Escape or a click beside the book closes it, and reduced motion opens and closes at once. Playground and a Marginalia bookshop scene (staff picks, add to bag from inside the book).
+
 ## [0.27.0] - 2026-12-20
 
 ### Added
