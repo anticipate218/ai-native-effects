@@ -444,6 +444,23 @@
       "since": "0.27.0",
       "status": "stable",
       "preview": "<img src=\"./media/wax-seal-thumb.png\" alt=\"\" loading=\"lazy\" style=\"width:100%;height:100%;object-fit:cover\">"
+    },
+    {
+      "id": "bookshelf",
+      "tag": "ane-bookshelf",
+      "title": "Bookshelf",
+      "titleZh": "书架",
+      "series": "UI FX",
+      "summary": "A row of real CSS 3D books on a wooden shelf: hover nudges a book forward, a click hooks it off the shelf while the neighbour tips into the gap, and the book turns its cover to you and opens on your own HTML content.",
+      "summaryZh": "木书架上一排真正的 CSS 3D 书：悬停时书往外探，点击把书勾下书架，旁边的书倒进空位靠住邻书，书转过封面朝向你并翻开，内页就是你自己的 HTML 内容。",
+      "tech": [
+        "CSS 3D",
+        "Web Component"
+      ],
+      "added": "2026-12-21",
+      "since": "0.28.0",
+      "status": "stable",
+      "preview": "<img src=\"./media/bookshelf-thumb.png\" alt=\"\" loading=\"lazy\" style=\"width:100%;height:100%;object-fit:cover\">"
     }
   ]
 }

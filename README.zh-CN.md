@@ -199,7 +199,12 @@ AI Native Effects 专门为这些时刻提供小而可用于生产的组件。�
       <br><sub>WebGL2 渲染的浇铸火漆印章：黄铜印模压出带倒角的字母与花纹，光泽蜡面映出跟随指针的柔光箱；点击（或回车）裂成三瓣，还能熔回蜡滴重新盖印。</sub>
       <br><sub><a href="https://anticipate218.github.io/ai-native-effects/effects/wax-seal.html">在线演示</a> · <a href="docs/zh-CN/effects/wax-seal.md">文档</a> · <a href="src/effects/wax-seal">源码</a></sub>
     </td>
-    <td width="50%"></td>
+    <td width="50%" valign="top">
+      <a href="https://anticipate218.github.io/ai-native-effects/effects/bookshelf.html"><img src="site/public/media/bookshelf.gif" alt="书架" width="100%"></a>
+      <br><b><a href="https://anticipate218.github.io/ai-native-effects/effects/bookshelf.html">书架</a></b> · <code>&lt;ane-bookshelf&gt;</code> · <sub>UI FX</sub>
+      <br><sub>木书架上一排真正的 CSS 3D 书：悬停时书往外探，点击把书勾下书架，旁边的书倒进空位靠住邻书，书转过封面朝向你并翻开，内页就是你自己的 HTML 内容。</sub>
+      <br><sub><a href="https://anticipate218.github.io/ai-native-effects/effects/bookshelf.html">在线演示</a> · <a href="docs/zh-CN/effects/bookshelf.md">文档</a> · <a href="src/effects/bookshelf">源码</a></sub>
+    </td>
   </tr>
 </table>
 <!-- effects:end -->
