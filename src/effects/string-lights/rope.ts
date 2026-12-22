@@ -10,8 +10,8 @@ export const SIM_HZ = 120;
 const DT = 1 / SIM_HZ;
 
 /** Below these (CSS px of drift from rest / px per step) the rope counts as still and snaps to rest. */
-export const REST_DRIFT = 0.06;
-export const REST_SPEED = 0.008;
+export const REST_DRIFT = 0.15;
+export const REST_SPEED = 0.012;
 
 /** (x, y) moved onto the disc of radius `r` around (cx, cy) if it lies outside. */
 function within(x: number, y: number, cx: number, cy: number, r: number): [number, number] {

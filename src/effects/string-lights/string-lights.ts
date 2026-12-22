@@ -438,8 +438,8 @@ export class StringLightsElement extends EffectElement {
     const colors = (list.length ? list : [DEFAULT_COLOR]).map((c) => this.#rgb(c, [255, 179, 92]));
     this.#colors = colors;
     this.#halos = colors.map((c) => haloSprite(c));
-    // Three tints of every colour (as warm as given, a touch more orange, a touch more golden) so the discs vary.
-    this.#bokeh = colors.flatMap((c) => [bokehSprite(c), bokehSprite(mixRgb(c, [255, 128, 44], 0.2)), bokehSprite(mixRgb(c, [255, 222, 140], 0.3))]);
+    // Three tints of every colour (as given, deeper orange for dim discs, golden for bright ones) so the discs vary.
+    this.#bokeh = colors.flatMap((c) => [bokehSprite(c), bokehSprite(mixRgb(c, [255, 104, 18], 0.38)), bokehSprite(mixRgb(c, [255, 222, 140], 0.3))]);
     this.#emberBokeh = bokehSprite([255, 72, 18]);
     this.#wire = this.getAttribute('wire') || WIRE[this.#style];
     this.#sprites.clear();
@@ -1038,9 +1038,11 @@ export class StringLightsElement extends EffectElement {
           const g = run.first + b;
           const light = this.#bright[g]!;
           const ember = this.#ember[g]!;
-          const vary = 0.74 + 0.42 * hash01(g, 97);
+          const vary = 0.78 + 0.38 * hash01(g, 97);
           if (light >= 0.004) {
-            const disc = this.#bokeh[((spec.order + b) % colors) * 3 + Math.floor(hash01(g, 61) * 3)];
+            // Dimmer bulbs burn warmer: the dim discs take the deep orange tint, the bright ones the golden one.
+            const tint = vary < 0.9 ? 1 : vary > 1.04 ? 2 : 0;
+            const disc = this.#bokeh[((spec.order + b) % colors) * 3 + tint];
             if (disc) {
               ctx.globalAlpha = Math.min(1, light * energy * m * vary);
               ctx.drawImage(disc, run.cx[b]! - radius, run.cy[b]! - radius, radius * 2, radius * 2);
