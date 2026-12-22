@@ -56,8 +56,8 @@ const scene: Scene = {
   height: 450,
   // speed 1.2: the breeze and the light patterns repeat every 12 s / 1.2 = 10 s, the length of the loop.
   duration: 10000,
-  poster: 2700,
-  capture: { gifFps: 15, gifColors: 96, gifDither: 'bayer:bayer_scale=4', crf: 24 },
+  poster: 6500,
+  capture: { gifFps: 12, gifColors: 64, gifDither: 'bayer:bayer_scale=5', crf: 24 },
   play(stage) {
     stage.innerHTML = `${HERO}${CURSOR}`;
     const lights = stage.querySelector<StringLightsElement>('ane-string-lights')!;
@@ -92,7 +92,7 @@ const scene: Scene = {
     const frame = (t: number) => (): void => {
       const p = t >= 200 && t <= 1400 ? ([30 + ((t - 200) / 1200) * 570, swag(30 + ((t - 200) / 1200) * 570) - 4] as [number, number]) : where(t) ?? last;
       if (!p) return;
-      const visible = t >= 200 && t <= 7300;
+      const visible = t >= 200 && t <= 6000;
       cursor.style.opacity = visible ? '1' : '0';
       cursor.style.transform = `translate(${p[0].toFixed(1)}px, ${p[1].toFixed(1)}px) scale(${pressed ? 0.88 : 1})`;
       if (visible && (!last || Math.hypot(p[0] - last[0], p[1] - last[1]) > 0.2)) send('pointermove', p[0], p[1], pressed ? 1 : 0);
@@ -114,7 +114,8 @@ const scene: Scene = {
         go(1402, 1740, bulb.x + 2, bulb.y + 2);
         go(2560, 3350, 752, 38);
         go(3700, 4800, 742, 44);
-        go(5200, 7300, 860, 300);
+        // Leave over the top edge, clear of the strings, so they are still again when the loop restarts.
+        go(5200, 6000, 830, -40);
       }],
       [1745, () => {
         // Re-aim at the bulb where it hangs now (it may still be swinging from the sweep), then pull it down.
@@ -133,7 +134,7 @@ const scene: Scene = {
       [3650, () => lights.setAttribute('focus', '1')],
       [4800, () => (pressed = true)],
       [4900, () => ((pressed = false), flip(true))],
-      [6150, () => lights.setAttribute('focus', '0')],
+      [6600, () => lights.setAttribute('focus', '0')],
     ]);
   },
 };

@@ -23,7 +23,7 @@ const playground = mountPlayground({
   controlsHost: document.getElementById('controls')!,
   codeHost: document.getElementById('code')!,
   defaults: {
-    layout: 'canopy', bulb: 'globe', color: '#ffb35c', strings: '4', sag: '1', focus: '0', blur: '1', glow: '1', sway: '1',
+    layout: 'canopy', bulb: 'globe', color: 'warm', strings: '4', sag: '1', focus: '0', blur: '1', glow: '1', sway: '1',
     pattern: 'steady', power: 'on', speed: '1', motion: 'auto',
   },
   controls: [
