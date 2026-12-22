@@ -210,6 +210,15 @@ AI Native Effects is a library of small, production-ready components built for e
       <br><sub><a href="https://anticipate218.github.io/ai-native-effects/effects/bookshelf.html">Playground</a> · <a href="docs/effects/bookshelf.md">Docs</a> · <a href="src/effects/bookshelf">Source</a></sub>
     </td>
   </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://anticipate218.github.io/ai-native-effects/effects/string-lights.html"><img src="site/public/media/string-lights.gif" alt="String Lights" width="100%"></a>
+      <br><b><a href="https://anticipate218.github.io/ai-native-effects/effects/string-lights.html">String Lights</a></b> · <code>&lt;ane-string-lights&gt;</code> · <sub>UI FX</sub>
+      <br><sub>Festoon string lights over a night hero: bulbs swing on a breeze, far strings melt into bokeh and focus racks between them; brush, pull and pluck the strings, and flip the power to watch every filament warm up from red.</sub>
+      <br><sub><a href="https://anticipate218.github.io/ai-native-effects/effects/string-lights.html">Playground</a> · <a href="docs/effects/string-lights.md">Docs</a> · <a href="src/effects/string-lights">Source</a></sub>
+    </td>
+    <td width="50%"></td>
+  </tr>
 </table>
 <!-- effects:end -->
 

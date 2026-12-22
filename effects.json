@@ -461,6 +461,23 @@
       "since": "0.28.0",
       "status": "stable",
       "preview": "<img src=\"./media/bookshelf-thumb.png\" alt=\"\" loading=\"lazy\" style=\"width:100%;height:100%;object-fit:cover\">"
+    },
+    {
+      "id": "string-lights",
+      "tag": "ane-string-lights",
+      "title": "String Lights",
+      "titleZh": "串灯",
+      "series": "UI FX",
+      "summary": "Festoon string lights over a night hero: bulbs swing on a breeze, far strings melt into bokeh and focus racks between them; brush, pull and pluck the strings, and flip the power to watch every filament warm up from red.",
+      "summaryZh": "夜景首屏上的节日串灯：灯泡随微风摆动，远处的灯串虚化成光斑，焦点可以在远近之间平滑拉动；拂过、拉下、拨动电线，开关电源时电流沿灯串跑过，每根灯丝从暗红升到暖白。",
+      "tech": [
+        "Canvas 2D",
+        "Web Component"
+      ],
+      "added": "2026-12-22",
+      "since": "0.28.0",
+      "status": "stable",
+      "preview": "<img src=\"./media/string-lights-thumb.png\" alt=\"\" loading=\"lazy\" style=\"width:100%;height:100%;object-fit:cover\">"
     }
   ]
 }
