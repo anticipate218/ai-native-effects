@@ -330,6 +330,12 @@ export class StringLightsElement extends EffectElement {
       case 'label':
         this.#syncLabel();
         break;
+      case 'focus':
+        if (!this.onScreen) {
+          this.#focus = this.#focusTarget();
+          this.#focusV = 0;
+        }
+        break;
       case 'interactive':
         if (!this.#interactive()) this.#drop();
         break;
@@ -349,8 +355,17 @@ export class StringLightsElement extends EffectElement {
     this.#dirty = true;
   }
 
-  protected override visibilityChanged(): void {
+  protected override visibilityChanged(visible: boolean): void {
     this.#lastTick = 0;
+    if (visible) return;
+    // Nobody sees the rest of a transition while the loop is paused off-screen: finish it now.
+    this.#drop();
+    for (const run of this.#runs) run.rope.rest();
+    this.#flickerAt.fill(-1);
+    if (this.#powering) this.#settlePower();
+    this.#focus = this.#focusTarget();
+    this.#focusV = 0;
+    this.#dirty = true;
   }
 
   // --- attributes ----------------------------------------------------------------------
@@ -576,7 +591,8 @@ export class StringLightsElement extends EffectElement {
     this.#on = on;
     this.#powerClock = 0;
     this.#powering = this.#heat.length > 0;
-    if (this.reducedMotion || !this.isConnected) this.#settlePower();
+    // Nobody would see it (or the loop is paused off-screen): switch at once.
+    if (this.reducedMotion || !this.isConnected || !this.onScreen) this.#settlePower();
     this.#dirty = true;
     this.dispatchEvent(new CustomEvent('ane-string-lights-change', { detail: { power: this.power }, bubbles: true, composed: true }));
   }
