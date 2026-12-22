@@ -34,3 +34,4 @@ export * from './effects/caustics';
 export * from './effects/knit';
 export * from './effects/wax-seal';
 export * from './effects/bookshelf';
+export * from './effects/string-lights';

@@ -6,6 +6,12 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.29.0] - 2026-12-22
+
+### Added
+
+- `<ane-string-lights>` (String Lights, UI FX): festoon string lights for a night hero, in Canvas 2D. Strings (`strings`, `layout="canopy"`) swag across the top band at different depths, or a curtain of strands hangs from the top edge (`layout="curtain"`); bulbs are clear G40 globes, amber Edison teardrops or copper-wire fairy LEDs (`bulb`), in one colour or several alternating ones (`color`), with `wire`, `bulb-size`, `spacing` and `sag`. Every string is a Verlet rope tethered to its fixed ends (long-range attachments) with bulbs hanging as pendulums; it settles into an exact rest pose, swings when touched and snaps back so the simulation can stop. A periodic breeze with gusts (`sway`) and the light patterns (`pattern`: `steady`, `twinkle`, `chase`, `wave`) repeat exactly every 12 s. Strings are seen through a thin lens: far ones melt into bokeh discs that dim as they grow and warm as they dim (`blur`), and `focus` racks smoothly between the nearest and the farthest string; `glow` sets the halos and a low-resolution haze. A moving mouse brushes the strings, a press grabs a wire or a bulb and pulls it as far as the wire allows, and a tap (or `pluck(x, y, strength)`) flicks a string while the nearest bulbs flicker like a loose contact. `power`, `switchOn()`, `switchOff()` and `toggle()` run the current along each string, warming every filament up from red (a few cold bulbs stutter) or letting them cool; event `ane-string-lights-change`. Also `lit`, `swinging`, `focusDepth`, `bulbs`, `bulbCount`, `stringCount`, `interactive`, `label`, `seed`. Reduced motion: a still, steady glow, instant switching and no pointer effects; nothing is redrawn while nothing changes, transitions started or running off-screen finish at once, and the canvas lowers its resolution if frames run slow. Playground and a Lamplight Yard winter night-market scene (brush, pull and release, switch off and on with a rack focus).
+
 ## [0.28.0] - 2026-12-21
 
 ### Added

@@ -206,6 +206,15 @@ AI Native Effects 专门为这些时刻提供小而可用于生产的组件。�
       <br><sub><a href="https://anticipate218.github.io/ai-native-effects/effects/bookshelf.html">在线演示</a> · <a href="docs/zh-CN/effects/bookshelf.md">文档</a> · <a href="src/effects/bookshelf">源码</a></sub>
     </td>
   </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://anticipate218.github.io/ai-native-effects/effects/string-lights.html"><img src="site/public/media/string-lights.gif" alt="串灯" width="100%"></a>
+      <br><b><a href="https://anticipate218.github.io/ai-native-effects/effects/string-lights.html">串灯</a></b> · <code>&lt;ane-string-lights&gt;</code> · <sub>UI FX</sub>
+      <br><sub>夜景首屏上的节日串灯：灯泡随微风摆动，远处的灯串虚化成光斑，焦点可以在远近之间平滑拉动；拂过、拉下、拨动电线，开关电源时电流沿灯串跑过，每根灯丝从暗红升到暖白。</sub>
+      <br><sub><a href="https://anticipate218.github.io/ai-native-effects/effects/string-lights.html">在线演示</a> · <a href="docs/zh-CN/effects/string-lights.md">文档</a> · <a href="src/effects/string-lights">源码</a></sub>
+    </td>
+    <td width="50%"></td>
+  </tr>
 </table>
 <!-- effects:end -->
 

@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>String Lights · AI Native Effects</title>
+    <meta name="description" content="Festoon string lights for a night hero: bulbs swing on a breeze, far strings melt into bokeh and focus racks between them; brush, pull and pluck the strings, and switch the power to watch every filament warm up from red. Web Component, Canvas 2D." />
+    <meta property="og:title" content="String Lights · AI Native Effects" />
+    <meta property="og:image" content="https://anticipate218.github.io/ai-native-effects/media/string-lights.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#070914" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../shared/site.css" />
+    <style>
+      .viewport.bleed.sl-stage { padding: 0; overflow: hidden; }
+      #effect { min-height: 460px; }
+      .sl-card { position: absolute; left: 22px; right: 22px; bottom: 22px; max-width: 380px; color: #f6ecdb; }
+      .sl-card b { display: block; font: 400 clamp(30px, 4.6vw, 44px) / 1 Georgia, 'Times New Roman', serif; letter-spacing: -0.02em; }
+      .sl-card b i { color: #ffc27a; }
+      .sl-card span { display: block; margin-top: 10px; font-size: 14px; line-height: 1.5; color: rgba(246, 236, 219, 0.74); }
+      .sl-readout { font-variant-numeric: tabular-nums; }
+    </style>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="logo" href="../">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 7V3.5" stroke="#b9a8ff" stroke-width="2" stroke-linecap="round" /><circle cx="16" cy="3.5" r="2.2" fill="#5ef2ff" /><rect x="3" y="7" width="26" height="22" rx="9" fill="#8f75ff" /><rect x="7" y="11" width="18" height="13" rx="6" fill="#0b0e24" /><rect x="11" y="14" width="3" height="6" rx="1.5" fill="#5ef2ff" /><rect x="18" y="14" width="3" height="6" rx="1.5" fill="#5ef2ff" /></svg>
+          AI Native Effects
+        </a>
+        <nav class="nav" aria-label="Main">
+          <a href="../#effects">Effects</a>
+          <a class="hide-sm" href="https://github.com/anticipate218/ai-native-effects/blob/main/docs/zh-CN/effects/string-lights.md" lang="zh-CN">中文文档</a>
+          <a href="https://github.com/anticipate218/ai-native-effects">GitHub</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main" class="wrap">
+      <div class="pg-head">
+        <div class="crumbs"><a href="../">Effects</a> / UI FX</div>
+        <h1>String Lights</h1>
+        <p class="lead">
+          Festoon lights strung across a night hero. The bulbs swing on a breeze, the strings behind melt into bokeh
+          and the focus racks between them like a camera. Brush the strings with the pointer, pull one down and let
+          go, tap to pluck (a loose bulb flickers), and flip the switch to watch the current run along each string
+          while every filament warms up from red.
+        </p>
+      </div>
+
+      <div class="pg">
+        <div class="panel viewport bleed sl-stage" id="viewport">
+          <ane-string-lights id="effect">
+            <div class="sl-card"><b>Meet me under <i>the lights.</i></b><span>Brush the strings, pull one down and let go, or tap a bulb.</span></div>
+          </ane-string-lights>
+        </div>
+        <aside class="panel controls" aria-label="Controls">
+          <div id="controls" style="display: grid; gap: 18px"></div>
+          <div class="control">
+            <span class="label">Try it</span>
+            <div class="actions">
+              <button type="button" class="btn small primary" id="power" aria-pressed="true">Lights on</button>
+              <button type="button" class="btn small" id="pluck">Pluck</button>
+              <button type="button" class="btn small" id="rack">Rack focus</button>
+            </div>
+          </div>
+          <p class="crumbs sl-readout" id="readout" aria-live="off">Bulbs: <span id="state">–</span></p>
+        </aside>
+        <div class="panel code" id="code"></div>
+      </div>
+
+      <section class="api" aria-labelledby="api-title">
+        <h2 id="api-title">API</h2>
+        <h3>Attributes</h3>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Attributes table">
+          <table>
+            <thead><tr><th scope="col">Attribute</th><th scope="col">Values</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead>
+            <tbody>
+              <tr><td><code>layout</code></td><td><code>canopy</code> <code>curtain</code></td><td><code>canopy</code></td><td>Strings swagged across the top, or a curtain of strands hanging from the top edge (shorter in the middle).</td></tr>
+              <tr><td><code>bulb</code></td><td><code>globe</code> <code>edison</code> <code>fairy</code></td><td><code>globe</code> (canopy), <code>fairy</code> (curtain)</td><td>Clear G40 globes, amber Edison teardrops with a squirrel-cage filament, or micro LEDs on copper wire.</td></tr>
+              <tr><td><code>color</code></td><td>colour, or a comma-separated list</td><td><code>#ffb35c</code></td><td>Light colour. Several colours alternate along each string (classic multicolour).</td></tr>
+              <tr><td><code>wire</code></td><td>colour</td><td>black, copper for fairy lights</td><td>Wire colour.</td></tr>
+              <tr><td><code>strings</code></td><td><code>1</code>–<code>8</code> (canopy), <code>1</code>–<code>48</code> (curtain)</td><td><code>4</code>, by width</td><td>Number of strings, nearest first; the rest hang farther away.</td></tr>
+              <tr><td><code>bulb-size</code>, <code>spacing</code></td><td>CSS px</td><td>from the width</td><td>Diameter and spacing of the nearest bulbs (farther strings scale with distance).</td></tr>
+              <tr><td><code>sag</code></td><td><code>0</code>–<code>2</code></td><td><code>1</code></td><td>How deep the strings hang (curtain: how long the strands are).</td></tr>
+              <tr><td><code>focus</code></td><td><code>0</code>–<code>1</code></td><td><code>0</code></td><td>Depth in focus: <code>0</code> the nearest string, <code>1</code> the farthest. Changes rack smoothly.</td></tr>
+              <tr><td><code>blur</code></td><td><code>0</code>–<code>2</code></td><td><code>1</code></td><td>Aperture: how much out-of-focus lights spread into bokeh discs (<code>0</code>: everything sharp).</td></tr>
+              <tr><td><code>glow</code>, <code>sway</code></td><td><code>0</code>–<code>2</code></td><td><code>1</code>, <code>1</code></td><td>Halo and haze around the lights; ambient breeze.</td></tr>
+              <tr><td><code>pattern</code></td><td><code>steady</code> <code>twinkle</code> <code>chase</code> <code>wave</code></td><td><code>steady</code></td><td>Steady glow with a faint shimmer, random twinkle, theatre chase, or a swell of light rolling along the strings.</td></tr>
+              <tr><td><code>power</code></td><td><code>on</code> <code>off</code></td><td><code>on</code></td><td>Switching on runs the current along each string and warms every filament up from red; off lets them cool.</td></tr>
+              <tr><td><code>interactive</code>, <code>label</code></td><td><code>false</code>, text</td><td>on, none</td><td>Ignore the pointer; describe the lights to assistive tech (otherwise they are decorative).</td></tr>
+              <tr><td><code>seed</code>, <code>speed</code>, <code>motion</code>, <code>size</code></td><td></td><td><code>7</code>, <code>1</code>, <code>auto</code>, <code>360px</code></td><td>Layout seed, time scale of the breeze and patterns (your touches run in real time), reduced motion, minimum height.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>JavaScript</h3>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="JavaScript API table">
+          <table>
+            <thead><tr><th scope="col">Member</th><th scope="col">Description</th></tr></thead>
+            <tbody>
+              <tr><td><code>switchOn()</code>, <code>switchOff()</code>, <code>toggle()</code></td><td>Flip the power (same as setting <code>power</code>).</td></tr>
+              <tr><td><code>pluck(x?, y?, strength?)</code></td><td>Flicks the string nearest to <code>(x, y)</code> (element CSS px; default the middle of the nearest string). <code>strength</code> 0–3.</td></tr>
+              <tr><td><code>power</code>, <code>lit</code></td><td>Switch position; mean light output of all bulbs (0–1) while they warm up or cool down.</td></tr>
+              <tr><td><code>bulbs</code></td><td>Where each bulb is drawn (<code>x</code>, <code>y</code>), its string's depth <code>z</code> and its <code>light</code>.</td></tr>
+              <tr><td><code>swinging</code>, <code>focusDepth</code>, <code>bulbCount</code>, <code>stringCount</code></td><td>Whether a touched string is still moving; the depth in focus right now; counts.</td></tr>
+              <tr><td><code>ane-string-lights-change</code></td><td>Event with <code>detail.power</code> whenever the power is switched.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>Preview media</h3>
+        <div class="downloads">
+          <a class="btn small" href="../media/string-lights.gif">GIF</a>
+          <a class="btn small" href="../media/string-lights.mp4">MP4</a>
+          <a class="btn small" href="../media/string-lights.png">Poster PNG</a>
+          <a class="btn small" href="https://github.com/anticipate218/ai-native-effects/blob/main/docs/effects/string-lights.md">Full docs</a>
+        </div>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <div class="wrap">
+        <span>MIT License · © 2026 anticipate218</span>
+        <span><a href="https://github.com/anticipate218/ai-native-effects/tree/main/src/effects/string-lights">View source</a></span>
+      </div>
+    </footer>
+    <script type="module" src="./string-lights.ts"></script>
+  </body>
+</html>
