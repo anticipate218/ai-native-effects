@@ -1460,3 +1460,141 @@ test('bookshelf opens and closes at once under reduced motion and never nudges o
   await el.evaluate((n) => (n as Shelf).close());
   expect(await el.evaluate((n) => (n as Shelf).state)).toBe('closed');
 });
+
+type Lights = HTMLElement & {
+  power: 'on' | 'off';
+  lit: number;
+  swinging: boolean;
+  focusDepth: number;
+  bulbCount: number;
+  stringCount: number;
+  frames: number;
+  reducedMotion: boolean;
+  bulbs: Array<{ x: number; y: number; z: number; string: number; light: number }>;
+  pluck(x?: number, y?: number, strength?: number): boolean;
+  switchOff(): void;
+  switchOn(): void;
+};
+
+/** The nearest string's bulb closest to the middle: its index in `bulbs` and its page position. */
+async function middleBulb(page: Page): Promise<{ index: number; x: number; y: number }> {
+  const el = page.locator('#effect');
+  await el.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(200);
+  const box = (await el.boundingBox())!;
+  const { index, x, y } = await el.evaluate((n) => {
+    const lights = n as Lights;
+    const mid = lights.clientWidth / 2;
+    let best = -1;
+    lights.bulbs.forEach((b, i) => {
+      if (b.z !== 0) return;
+      if (best < 0 || Math.abs(b.x - mid) < Math.abs(lights.bulbs[best]!.x - mid)) best = i;
+    });
+    return { index: best, x: lights.bulbs[best]!.x, y: lights.bulbs[best]!.y };
+  });
+  return { index, x: box.x + x, y: box.y + y };
+}
+
+test('string lights: a real drag pulls a bulb down and it springs back; a tap plucks; hovering brushes the strings', async ({ page }) => {
+  const errors = collectErrors(page);
+  await page.goto('effects/string-lights.html');
+  const el = page.locator('#effect');
+  const swinging = () => el.evaluate((n) => (n as Lights).swinging);
+  const bulbY = (i: number) => el.evaluate((n, i) => (n as Lights).bulbs[i]!.y, i);
+  expect(await el.evaluate((n) => (n as Lights).stringCount)).toBe(4);
+  expect(await swinging()).toBe(false);
+
+  // Press on a bulb and pull it down: it follows (as far as the wire allows), then swings back when let go.
+  const bulb = await middleBulb(page);
+  const rest = await bulbY(bulb.index);
+  await page.mouse.move(bulb.x, bulb.y);
+  await expect(el).toHaveAttribute('data-wire-hover', '');
+  await page.mouse.down();
+  await expect(el).toHaveAttribute('data-wire-held', '');
+  await page.mouse.move(bulb.x + 6, bulb.y + 36, { steps: 8 });
+  await expect.poll(() => bulbY(bulb.index)).toBeGreaterThan(rest + 10);
+  await page.mouse.up();
+  await expect(el).not.toHaveAttribute('data-wire-held');
+  expect(await swinging()).toBe(true);
+  await expect.poll(swinging, { timeout: 15_000 }).toBe(false);
+
+  // A tap is a pluck.
+  const again = await middleBulb(page);
+  await page.mouse.click(again.x, again.y);
+  await expect.poll(swinging).toBe(true);
+  await expect.poll(swinging, { timeout: 15_000 }).toBe(false);
+
+  // Hovering across the strings brushes them.
+  const box = (await el.boundingBox())!;
+  for (let i = 0; i <= 14; i++) await page.mouse.move(box.x + box.width * (0.2 + i * 0.04), again.y - 6);
+  await expect.poll(swinging).toBe(true);
+  await page.mouse.move(0, 0);
+  expect(errors).toEqual([]);
+});
+
+test('string lights: the power button switches with an event while the filaments cool and warm; focus racks; controls apply', async ({ page }) => {
+  const errors = collectErrors(page);
+  await page.goto('effects/string-lights.html');
+  const el = page.locator('#effect');
+  const lit = () => el.evaluate((n) => (n as Lights).lit);
+  await page.evaluate(() => {
+    const log: string[] = [];
+    (window as unknown as { __powers: string[] }).__powers = log;
+    document.getElementById('effect')!.addEventListener('ane-string-lights-change', (e) => log.push((e as CustomEvent<{ power: string }>).detail.power));
+  });
+  expect(await lit()).toBe(1);
+  await page.locator('#power').click();
+  await expect(el).toHaveAttribute('power', 'off');
+  await expect(page.locator('#power')).toHaveAttribute('aria-pressed', 'false');
+  await expect.poll(lit, { timeout: 5_000 }).toBe(0);
+  await page.locator('#power').click();
+  await expect(page.locator('#power')).toHaveAttribute('aria-pressed', 'true');
+  await expect.poll(lit, { timeout: 8_000 }).toBe(1);
+  expect(await page.evaluate(() => (window as unknown as { __powers: string[] }).__powers)).toEqual(['off', 'on']);
+
+  // Rack focus to the far strings and back.
+  await page.locator('#rack').click();
+  await expect(el).toHaveAttribute('focus', '1');
+  await expect.poll(() => el.evaluate((n) => (n as Lights).focusDepth), { timeout: 8_000 }).toBe(1);
+  await page.locator('#rack').click();
+  await expect(el).toHaveAttribute('focus', '0');
+
+  // Controls write attributes and the snippet.
+  await page.getByLabel('Pattern').selectOption('chase');
+  await expect(el).toHaveAttribute('pattern', 'chase');
+  await expect(page.locator('#code-snippet')).toContainText('pattern="chase"');
+  await page.getByLabel('Colour').selectOption('multicolour');
+  await expect(el).toHaveAttribute('color', /#ff5a5f/);
+  await expect(page.locator('#code-snippet')).toContainText('color="#ff5a5f, #ffc93c');
+  await page.getByRole('button', { name: 'edison', exact: true }).click();
+  await expect(el).toHaveAttribute('bulb', 'edison');
+  await page.getByRole('button', { name: 'curtain', exact: true }).click();
+  await expect(el).toHaveAttribute('layout', 'curtain');
+  await expect(el).toHaveAttribute('bulb', 'fairy');
+  await expect.poll(() => el.evaluate((n) => (n as Lights).stringCount)).toBeGreaterThan(4);
+  expect(errors).toEqual([]);
+});
+
+test('string lights under reduced motion: still, switched at once, and the pointer moves nothing', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('effects/string-lights.html');
+  const el = page.locator('#effect');
+  await el.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(400);
+  const frames = () => el.evaluate((n) => (n as Lights).frames);
+  const before = await frames();
+  expect(before).toBeGreaterThan(0);
+  await page.waitForTimeout(400);
+  expect(await frames()).toBe(before);
+  await el.evaluate((n) => (n as Lights).switchOff());
+  expect(await el.evaluate((n) => (n as Lights).lit)).toBe(0);
+  await el.evaluate((n) => (n as Lights).switchOn());
+  expect(await el.evaluate((n) => (n as Lights).lit)).toBe(1);
+  const bulb = await middleBulb(page);
+  await page.mouse.move(bulb.x, bulb.y);
+  await page.mouse.down();
+  await page.mouse.move(bulb.x + 5, bulb.y + 40, { steps: 5 });
+  await page.mouse.up();
+  expect(await el.evaluate((n) => (n as Lights).swinging)).toBe(false);
+  expect(await el.evaluate((n) => (n as Lights).pluck())).toBe(false);
+});
