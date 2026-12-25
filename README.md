@@ -217,7 +217,12 @@ AI Native Effects is a library of small, production-ready components built for e
       <br><sub>Festoon string lights over a night hero: bulbs swing on a breeze, far strings melt into bokeh and focus racks between them; brush, pull and pluck the strings, and flip the power to watch every filament warm up from red.</sub>
       <br><sub><a href="https://anticipate218.github.io/ai-native-effects/effects/string-lights.html">Playground</a> · <a href="docs/effects/string-lights.md">Docs</a> · <a href="src/effects/string-lights">Source</a></sub>
     </td>
-    <td width="50%"></td>
+    <td width="50%" valign="top">
+      <a href="https://anticipate218.github.io/ai-native-effects/effects/foil-balloons.html"><img src="site/public/media/foil-balloons.gif" alt="Foil Balloons" width="100%"></a>
+      <br><b><a href="https://anticipate218.github.io/ai-native-effects/effects/foil-balloons.html">Foil Balloons</a></b> · <code>&lt;ane-foil-balloons&gt;</code> · <sub>UI FX</sub>
+      <br><sub>Your number or word as inflated foil balloons: heat-sealed edges and puckers reflect a photo studio, they drift on satin ribbons, puff up one after another, dent when poked and can be dragged and let go.</sub>
+      <br><sub><a href="https://anticipate218.github.io/ai-native-effects/effects/foil-balloons.html">Playground</a> · <a href="docs/effects/foil-balloons.md">Docs</a> · <a href="src/effects/foil-balloons">Source</a></sub>
+    </td>
   </tr>
 </table>
 <!-- effects:end -->

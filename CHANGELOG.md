@@ -6,6 +6,12 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.30.0] - 2026-12-25
+
+### Added
+
+- `<ane-foil-balloons>` (Foil Balloons, UI FX): a number or word as inflated foil balloons on curling satin ribbons, in WebGL2. A–Z, 0–9, `! ? & + - ♥ ★` are a single-line balloon alphabet, other characters use a heavy system font (`text`, `|` for new lines, up to 16). Each glyph is inflated from its outline: a heat-sealed flange, a Poisson dome (straight strokes come out round), seam puckers, long folds, crimp marks and the Worley crease plates of an empty bag, all precomputed as slopes. The shader turns them with each balloon and reflects a procedural photo studio with the foil tint (`color`: gold, silver, rose, champagne, sapphire, ruby, emerald, pink, onyx, holo, CSS colours or a per-character list; `ambient` for the room), widening softbox edges where the reflection turns fast. Balloons drift (`float`), puff up one after another when first seen or with `inflate()` / `deflate()` / `inflate`, dent when clicked (`poke()`), give way to the pointer, can be dragged and spring back, and push their neighbours; only changed characters puff up again when the text changes. Also `ribbon`, `crinkle`, `shadow`, `gap`, `intro`, `interactive`, `label`, `seed`; `state`, `inflation`, `balloons`; events `ane-foil-balloons-change` and `ane-foil-balloons-poke`. Reduced motion shows them full and still and switches instantly; a 2D fallback without WebGL2. Playground and a Nightjar Rooftop New Year's Eve scene.
+
 ## [0.29.0] - 2026-12-22
 
 ### Added
