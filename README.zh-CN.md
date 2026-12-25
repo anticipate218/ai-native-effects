@@ -213,7 +213,12 @@ AI Native Effects 专门为这些时刻提供小而可用于生产的组件。�
       <br><sub>夜景首屏上的节日串灯：灯泡随微风摆动，远处的灯串虚化成光斑，焦点可以在远近之间平滑拉动；拂过、拉下、拨动电线，开关电源时电流沿灯串跑过，每根灯丝从暗红升到暖白。</sub>
       <br><sub><a href="https://anticipate218.github.io/ai-native-effects/effects/string-lights.html">在线演示</a> · <a href="docs/zh-CN/effects/string-lights.md">文档</a> · <a href="src/effects/string-lights">源码</a></sub>
     </td>
-    <td width="50%"></td>
+    <td width="50%" valign="top">
+      <a href="https://anticipate218.github.io/ai-native-effects/effects/foil-balloons.html"><img src="site/public/media/foil-balloons.gif" alt="铝膜气球字" width="100%"></a>
+      <br><b><a href="https://anticipate218.github.io/ai-native-effects/effects/foil-balloons.html">铝膜气球字</a></b> · <code>&lt;ane-foil-balloons&gt;</code> · <sub>UI FX</sub>
+      <br><sub>把数字和单词做成铝膜气球：热封边和褶皱映着摄影棚的柔光，气球系着缎带漂浮、一个接一个鼓起来，戳一下会凹，拖开再松手会弹回。</sub>
+      <br><sub><a href="https://anticipate218.github.io/ai-native-effects/effects/foil-balloons.html">在线演示</a> · <a href="docs/zh-CN/effects/foil-balloons.md">文档</a> · <a href="src/effects/foil-balloons">源码</a></sub>
+    </td>
   </tr>
 </table>
 <!-- effects:end -->

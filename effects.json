@@ -478,6 +478,24 @@
       "since": "0.28.0",
       "status": "stable",
       "preview": "<img src=\"./media/string-lights-thumb.png\" alt=\"\" loading=\"lazy\" style=\"width:100%;height:100%;object-fit:cover\">"
+    },
+    {
+      "id": "foil-balloons",
+      "tag": "ane-foil-balloons",
+      "title": "Foil Balloons",
+      "titleZh": "铝膜气球字",
+      "series": "UI FX",
+      "summary": "Your number or word as inflated foil balloons: heat-sealed edges and puckers reflect a photo studio, they drift on satin ribbons, puff up one after another, dent when poked and can be dragged and let go.",
+      "summaryZh": "把数字和单词做成铝膜气球：热封边和褶皱映着摄影棚的柔光，气球系着缎带漂浮、一个接一个鼓起来，戳一下会凹，拖开再松手会弹回。",
+      "tech": [
+        "WebGL2",
+        "Canvas 2D",
+        "Web Component"
+      ],
+      "added": "2026-12-25",
+      "since": "0.30.0",
+      "status": "stable",
+      "preview": "<img src=\"./media/foil-balloons-thumb.png\" alt=\"\" loading=\"lazy\" style=\"width:100%;height:100%;object-fit:cover\">"
     }
   ]
 }
