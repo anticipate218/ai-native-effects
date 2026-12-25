@@ -710,6 +710,7 @@ export class FoilBalloonsElement extends EffectElement {
             tx *= soft / d;
             ty *= soft / d;
           }
+          [tx, ty] = this.#within(b, tx, ty);
           const k = 1 - Math.exp(-h * 18);
           b.vx = ((tx - b.ox) * k) / h;
           b.vy = ((ty - b.oy) * k) / h;
@@ -724,6 +725,11 @@ export class FoilBalloonsElement extends EffectElement {
         b.vy += (-46 * b.oy - (2.6 + slack) * b.vy) * h;
         b.ox += b.vx * h;
         b.oy += b.vy * h;
+        const [ox, oy] = this.#within(b, b.ox, b.oy);
+        if (ox !== b.ox) b.vx *= -0.35;
+        if (oy !== b.oy) b.vy *= -0.35;
+        b.ox = ox;
+        b.oy = oy;
         b.vspin += (-30 * b.spin - (2.2 + slack) * b.vspin) * h;
         b.spin += b.vspin * h;
       }
@@ -740,6 +746,12 @@ export class FoilBalloonsElement extends EffectElement {
       }
     }
     return moving;
+  }
+
+  /** Keeps a spring offset inside the frame: past it the canvas would slice the balloon off. */
+  #within(b: Balloon, ox: number, oy: number): [number, number] {
+    const { x, y, hw, hh } = b.placed;
+    return [clamp(ox, Math.min(0, hw - x), Math.max(0, this.#width - hw - x)), clamp(oy, Math.min(0, hh - y), Math.max(0, this.#height - hh - y))];
   }
 
   /** Neighbouring balloons nudge each other apart when pushed together. */

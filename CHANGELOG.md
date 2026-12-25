@@ -6,6 +6,12 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.30.1] - 2026-12-25
+
+### Fixed
+
+- `<ane-foil-balloons>`: a balloon dragged or flung towards the side of the element now stops at its edge, bouncing a little, instead of being cut off by the canvas.
+
 ## [0.30.0] - 2026-12-25
 
 ### Added

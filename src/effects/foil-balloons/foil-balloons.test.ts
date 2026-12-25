@@ -287,16 +287,38 @@ describe('<ane-foil-balloons>', () => {
     expect(poked).toEqual(['0']);
     const seven = el.balloons[3]!;
     pointer(el, 'pointerdown', seven.x, seven.y);
-    pointer(el, 'pointermove', seven.x + 60, seven.y + 10);
+    pointer(el, 'pointermove', seven.x - 60, seven.y + 10);
     vi.advanceTimersByTime(200);
-    expect(el.balloons[3]!.x).toBeGreaterThan(seven.x + 20);
-    pointer(el, 'pointerup', seven.x + 60, seven.y + 10);
+    expect(el.balloons[3]!.x).toBeLessThan(seven.x - 20);
+    pointer(el, 'pointerup', seven.x - 60, seven.y + 10);
     expect(poked).toEqual(['0']);
     vi.advanceTimersByTime(6000);
     el.setAttribute('interactive', 'false');
     pointer(el, 'pointerdown', zero.x, zero.y);
     pointer(el, 'pointerup', zero.x, zero.y);
     expect(poked).toEqual(['0']);
+  });
+
+  it('stops a hauled or flung balloon at the frame', () => {
+    const el = mount('intro="false"');
+    const seven = el.balloons[3]!;
+    const right = (): number => el.balloons[3]!.x + el.balloons[3]!.width / 2;
+    pointer(el, 'pointerdown', seven.x, seven.y);
+    pointer(el, 'pointermove', seven.x + 500, seven.y);
+    vi.advanceTimersByTime(500);
+    expect(el.balloons[3]!.x).toBeGreaterThan(seven.x + 8);
+    expect(right()).toBeLessThanOrEqual(800);
+    // Pulled far inward and let go, the spring overshoots towards the edge.
+    pointer(el, 'pointermove', seven.x - 200, seven.y);
+    vi.advanceTimersByTime(500);
+    pointer(el, 'pointerup', seven.x - 200, seven.y);
+    let furthest = 0;
+    for (let i = 0; i < 40; i++) {
+      vi.advanceTimersByTime(32);
+      furthest = Math.max(furthest, right());
+    }
+    expect(furthest).toBeGreaterThan(seven.x + seven.width / 2 + 8);
+    expect(furthest).toBeLessThanOrEqual(800);
   });
 
   it('puffs up only the characters that changed', () => {

@@ -1652,6 +1652,17 @@ test('foil balloons: puff up one after another, a click dents one, a drag carrie
   await page.mouse.move(0, 0);
   await expect.poll(() => x(3).then((v) => Math.abs(v - rest)), { timeout: 10_000 }).toBeLessThan(14);
   expect(await pokes()).toEqual(['7']);
+
+  // The frame is a wall: hauled far outward, the balloon stops at the edge instead of being cut off.
+  const past = () => el.evaluate((n) => { const b = (n as Balloons).balloons[3]!; return b.x + b.width / 2 - n.clientWidth; });
+  const far = await balloonPoint(page, 3);
+  await page.mouse.move(far.x, far.y);
+  await page.mouse.down();
+  await page.mouse.move(far.x + 320, far.y, { steps: 6 });
+  await expect.poll(() => x(3)).toBeGreaterThan(rest + 8);
+  await page.waitForTimeout(400);
+  expect(await past()).toBeLessThan(1);
+  await page.mouse.up();
   expect(errors).toEqual([]);
 });
 
