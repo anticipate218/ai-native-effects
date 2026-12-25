@@ -718,11 +718,13 @@ export class FoilBalloonsElement extends EffectElement {
           b.vspin += (-b.vx * 0.00002 - b.spin * 0.02) * h * 60;
           continue;
         }
-        b.vx += (-46 * b.ox - 2.6 * b.vx) * h;
-        b.vy += (-46 * b.oy - 2.6 * b.vy) * h;
+        // An emptying bag stops bouncing.
+        const slack = 6 * (1 - smooth(b.progress));
+        b.vx += (-46 * b.ox - (2.6 + slack) * b.vx) * h;
+        b.vy += (-46 * b.oy - (2.6 + slack) * b.vy) * h;
         b.ox += b.vx * h;
         b.oy += b.vy * h;
-        b.vspin += (-30 * b.spin - 2.2 * b.vspin) * h;
+        b.vspin += (-30 * b.spin - (2.2 + slack) * b.vspin) * h;
         b.spin += b.vspin * h;
       }
       this.#collide(h);
@@ -733,7 +735,7 @@ export class FoilBalloonsElement extends EffectElement {
       else moving = true;
       if (b.ribbon && this.#ribbonColor !== null) {
         const [ax, ay] = this.#anchor(b, t);
-        b.ribbon.step(ax, ay, dt);
+        b.ribbon.step(ax, ay, dt, 0.88 + 0.06 * smooth(b.progress));
         if (b.ribbon.speed() > 0.02) moving = true;
       }
     }

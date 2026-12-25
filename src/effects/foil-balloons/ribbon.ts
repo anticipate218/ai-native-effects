@@ -63,37 +63,38 @@ export class Ribbon {
     return Math.sin(i * this.#frequency + this.#phase) * this.#amplitude * Math.min(1, t * 3) * (0.55 + 0.45 * t) - Math.sin(this.#phase) * this.#amplitude * Math.min(1, t * 3) * 0.55;
   }
 
-  /** Places the ribbon in its resting curl below the knot. */
+  /** Places the ribbon below the knot and lets it hang to rest, so it starts where it would settle. */
   reset(ax: number, ay: number): void {
     for (let i = 0; i < this.points; i++) {
       this.x[i] = this.#px[i] = ax + this.#restX(i);
       this.y[i] = this.#py[i] = ay + i * this.#segment * 0.985;
     }
+    for (let step = 0; step < 150; step++) this.#integrate(ax, ay, 0.9);
     this.#clock = 0;
     this.#moved = 0;
   }
 
-  /** Advances by `seconds` in fixed steps with the knot at (ax, ay). */
-  step(ax: number, ay: number, seconds: number): void {
+  /** Advances by `seconds` in fixed steps with the knot at (ax, ay); `damping` is the speed kept per step. */
+  step(ax: number, ay: number, seconds: number, damping = 0.94): void {
     this.#clock += seconds;
     let steps = 0;
     while (this.#clock >= STEP - 1e-6 && steps < 6) {
       this.#clock -= STEP;
       steps++;
-      this.#integrate(ax, ay);
+      this.#integrate(ax, ay, damping);
     }
     if (steps === 6) this.#clock = 0;
     this.x[0] = ax;
     this.y[0] = ay;
   }
 
-  #integrate(ax: number, ay: number): void {
+  #integrate(ax: number, ay: number, damping: number): void {
     const gravity = 420 * STEP * STEP;
     for (let i = 1; i < this.points; i++) {
       const x = this.x[i]!;
       const y = this.y[i]!;
-      const vx = (x - this.#px[i]!) * 0.94;
-      const vy = (y - this.#py[i]!) * 0.94;
+      const vx = (x - this.#px[i]!) * damping;
+      const vy = (y - this.#py[i]!) * damping;
       this.#px[i] = x;
       this.#py[i] = y;
       // A light curl memory keeps the spiral; gravity does the rest.
