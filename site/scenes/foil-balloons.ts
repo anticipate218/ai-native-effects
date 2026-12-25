@@ -48,7 +48,7 @@ export const HERO = `
       <span class="links"><span>Menu</span><span>Music</span><span>Find us</span></span>
     </nav>
     <div class="kicker">NEW YEAR'S EVE · DOORS 9 PM</div>
-    <ane-foil-balloons text="2027" inflate="0" seed="3" ambient="#3b2150" ribbon="#e8c37a"></ane-foil-balloons>
+    <ane-foil-balloons text="2027" inflate="0" seed="3" float="0.6" ambient="#3b2150" ribbon="#e8c37a"></ane-foil-balloons>
     <div class="foot">
       <div><h1>Ring it in <i>upstairs.</i></h1><p>Live band, midnight toast, the whole skyline.</p></div>
       <div class="cta"><div class="count">6 days<span>TO MIDNIGHT</span></div><span class="btn">Book a table</span></div>
@@ -60,10 +60,11 @@ const CURSOR = `<svg class="cursor" viewBox="0 0 24 24" width="22" height="22" a
 const scene: Scene = {
   width: 800,
   height: 450,
-  // Drifting repeats every 10 s; the balloons start and end flat, so the loop is seamless.
-  duration: 10000,
-  poster: 3200,
-  capture: { gifFps: 12, gifColors: 96, gifDither: 'bayer:bayer_scale=4', crf: 23 },
+  // The balloons start and end flat (empty film does not drift) and the light settles back after the
+  // pointer leaves, so the loop is seamless.
+  duration: 9000,
+  poster: 2100,
+  capture: { gifFps: 10, gifColors: 64, gifDither: 'bayer:bayer_scale=5', crf: 26 },
   play(stage) {
     stage.innerHTML = `${HERO}${CURSOR}`;
     const balloons = stage.querySelector<FoilBalloonsElement>('ane-foil-balloons')!;
@@ -90,14 +91,14 @@ const scene: Scene = {
         p = [g.x0 + (g.x1 - g.x0) * u, g.y0 + (g.y1 - g.y0) * u];
       }
       if (!p) return;
-      const visible = t >= 2300 && t <= 7700;
+      const visible = t >= 2200 && t <= 6900;
       cursor.style.opacity = visible ? '1' : '0';
       cursor.style.transform = `translate(${p[0].toFixed(1)}px, ${p[1].toFixed(1)}px) scale(${pressed ? 0.88 : 1})`;
       if (visible && (!last || Math.hypot(p[0] - last[0], p[1] - last[1]) > 0.2)) send('pointermove', p[0], p[1], pressed ? 1 : 0);
       last = p;
     };
     const steps: Array<[number, () => void]> = [];
-    for (let t = 2200; t <= 7800; t += 33) steps.push([t, frame(t)]);
+    for (let t = 2150; t <= 7000; t += 33) steps.push([t, frame(t)]);
     const center = (i: number): [number, number] => {
       const b = balloons.balloons[i]!;
       return [balloons.offsetLeft + b.x, balloons.offsetTop + b.y];
@@ -110,39 +111,40 @@ const scene: Scene = {
     };
     return timeline([
       [300, () => balloons.inflate()],
-      [2199, () => {
+      [2149, () => {
         const [zx, zy] = onZero();
-        go(2300, 3300, 150, 190);
-        go(3300, 4250, zx, zy);
-        go(4750, 5400, 640, 210);
+        go(2200, 3000, 150, 190);
+        go(3000, 3800, zx, zy);
+        go(4200, 4800, 640, 210);
       }],
       ...steps,
-      [4400, () => {
+      [3900, () => {
         const [zx, zy] = onZero();
         send('pointerdown', zx, zy, 1);
         pressed = true;
       }],
-      [4500, () => {
+      [4000, () => {
         const [zx, zy] = onZero();
         pressed = false;
         send('pointerup', zx, zy);
       }],
-      [5450, () => {
+      [4850, () => {
         const seven = center(3);
-        go(5460, 5800, seven[0] + 6, seven[1]);
-        go(6000, 6700, seven[0] + 70, seven[1] + 45);
-        go(6900, 7700, 860, 250);
+        go(4860, 5150, seven[0] + 6, seven[1]);
+        go(5350, 6000, seven[0] + 70, seven[1] + 45);
+        go(6200, 6900, 860, 250);
       }],
-      [5850, () => {
+      [5200, () => {
         const seven = center(3);
         pressed = true;
         send('pointerdown', seven[0] + 6, seven[1], 1);
       }],
-      [6800, () => {
+      [6100, () => {
         pressed = false;
-        send('pointerup', pos[0], pos[1]);
+        send('pointerup', last![0], last![1]);
       }],
-      [8300, () => balloons.deflate()],
+      [6950, () => send('pointerleave', 860, 250)],
+      [7300, () => balloons.deflate()],
     ]);
   },
 };
