@@ -1598,3 +1598,118 @@ test('string lights under reduced motion: still, switched at once, and the point
   expect(await el.evaluate((n) => (n as Lights).swinging)).toBe(false);
   expect(await el.evaluate((n) => (n as Lights).pluck())).toBe(false);
 });
+
+type Balloons = HTMLElement & {
+  webgl: boolean;
+  state: string;
+  inflation: number;
+  frames: number;
+  balloons: { char: string; x: number; y: number; width: number; height: number }[];
+  deflate(): void;
+  poke(index?: number): void;
+};
+
+/** Page coordinates of a balloon centre (the "7" has film right in the middle). */
+async function balloonPoint(page: Page, index: number): Promise<{ x: number; y: number }> {
+  const el = page.locator('#effect');
+  await el.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(100);
+  const box = (await el.boundingBox())!;
+  const b = await el.evaluate((n, i) => (n as Balloons).balloons[i]!, index);
+  return { x: box.x + b.x, y: box.y + b.y };
+}
+
+test('foil balloons: puff up one after another, a click dents one, a drag carries one and it springs back', async ({ page }) => {
+  const errors = collectErrors(page);
+  await page.goto('effects/foil-balloons.html');
+  const el = page.locator('#effect');
+  const state = () => el.evaluate((n) => (n as Balloons).state);
+  const x = (i: number) => el.evaluate((n, i) => (n as Balloons).balloons[i]!.x, i);
+  expect(await el.evaluate((n) => (n as Balloons).webgl)).toBe(true);
+  expect(await el.evaluate((n) => (n as Balloons).balloons.map((b) => b.char).join(''))).toBe('2027');
+  await expect.poll(state, { timeout: 15_000 }).toBe('inflated');
+  await page.evaluate(() => {
+    const log: string[] = [];
+    (window as unknown as { __pokes: string[] }).__pokes = log;
+    document.getElementById('effect')!.addEventListener('ane-foil-balloons-poke', (e) => log.push((e as CustomEvent<{ char: string }>).detail.char));
+  });
+  const pokes = () => page.evaluate(() => (window as unknown as { __pokes: string[] }).__pokes);
+
+  const seven = await balloonPoint(page, 3);
+  await page.mouse.click(seven.x, seven.y);
+  expect(await pokes()).toEqual(['7']);
+  await page.mouse.move(0, 0);
+  await page.waitForTimeout(2500);
+
+  const rest = await x(3);
+  const again = await balloonPoint(page, 3);
+  await page.mouse.move(again.x, again.y);
+  await expect(el).toHaveAttribute('data-over', '');
+  await page.mouse.down();
+  await page.mouse.move(again.x - 80, again.y + 4, { steps: 8 });
+  await expect.poll(() => x(3)).toBeLessThan(rest - 30);
+  await page.mouse.up();
+  await page.mouse.move(0, 0);
+  await expect.poll(() => x(3).then((v) => Math.abs(v - rest)), { timeout: 10_000 }).toBeLessThan(14);
+  expect(await pokes()).toEqual(['7']);
+  expect(errors).toEqual([]);
+});
+
+test('foil balloons: the playground lets the air out and back, and its menus rewrite the element and the snippet', async ({ page }) => {
+  const errors = collectErrors(page);
+  await page.goto('effects/foil-balloons.html');
+  const el = page.locator('#effect');
+  const state = async () => {
+    // A button below the fold scrolls the balloons away, and the loop rests while they are off-screen.
+    await el.scrollIntoViewIfNeeded();
+    return el.evaluate((n) => (n as Balloons).state);
+  };
+  await expect.poll(state, { timeout: 15_000 }).toBe('inflated');
+  await page.locator('#air').click();
+  await expect(el).toHaveAttribute('inflate', '0');
+  await expect(page.locator('#air')).toHaveText('Blow them up');
+  await expect.poll(state, { timeout: 10_000 }).toBe('deflated');
+  await page.locator('#air').click();
+  await expect.poll(state, { timeout: 10_000 }).toBe('inflated');
+
+  await page.locator('#text').fill('HI');
+  await expect(el).toHaveAttribute('text', 'HI');
+  await expect(page.locator('#code-snippet')).toContainText('text="HI"');
+  expect(await el.evaluate((n) => (n as Balloons).balloons.map((b) => b.char))).toEqual(['H', 'I']);
+  await page.getByRole('button', { name: '100K', exact: true }).click();
+  await expect(el).toHaveAttribute('text', '★100K★');
+  await page.getByLabel('Foil', { exact: true }).selectOption('holographic');
+  await expect(el).toHaveAttribute('color', 'holo');
+  await expect(page.locator('#code-snippet')).toContainText('color="holo"');
+  await page.getByRole('button', { name: 'cream', exact: true }).click();
+  await expect(el).toHaveAttribute('ambient', '#efe4d4');
+  await expect(page.locator('#viewport')).toHaveAttribute('data-room', 'cream');
+  await expect(page.locator('#code-snippet')).toContainText('ambient="#efe4d4"');
+  await page.getByRole('tab', { name: 'React' }).click();
+  await expect(page.locator('#code-snippet')).toContainText("import 'ai-native-effects/foil-balloons'");
+  expect(errors).toEqual([]);
+});
+
+test('foil balloons under reduced motion: full at once, switched instantly, nothing drifts or moves', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('effects/foil-balloons.html');
+  const el = page.locator('#effect');
+  await el.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(400);
+  expect(await el.evaluate((n) => (n as Balloons).state)).toBe('inflated');
+  const frames = () => el.evaluate((n) => (n as Balloons).frames);
+  const before = await frames();
+  expect(before).toBeGreaterThan(0);
+  await page.waitForTimeout(400);
+  expect(await frames()).toBe(before);
+  const seven = await balloonPoint(page, 3);
+  const rest = await el.evaluate((n) => (n as Balloons).balloons[3]!.x);
+  await page.mouse.move(seven.x, seven.y);
+  await page.mouse.down();
+  await page.mouse.move(seven.x - 60, seven.y, { steps: 5 });
+  await page.mouse.up();
+  expect(await el.evaluate((n) => (n as Balloons).balloons[3]!.x)).toBe(rest);
+  await el.evaluate((n) => (n as Balloons).deflate());
+  expect(await el.evaluate((n) => (n as Balloons).state)).toBe('deflated');
+  expect(await el.evaluate((n) => (n as Balloons).inflation)).toBe(0);
+});
