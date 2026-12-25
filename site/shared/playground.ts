@@ -27,6 +27,8 @@ export interface Playground {
   set(attr: string, value: string | boolean | number): void;
   /** Removes the attribute (e.g. back to a component default such as "indeterminate"). */
   unset(attr: string): void;
+  /** Rebuilds the code snippets (for inputs the control list does not cover). */
+  refresh(): void;
 }
 
 let uid = 0;
@@ -125,6 +127,7 @@ export function mountPlayground(options: PlaygroundOptions): Playground {
   }
 
   return {
+    refresh: renderCode,
     set(attr, raw) {
       const spec = controls.find((c) => c.attr === attr);
       if (spec) apply(spec, raw);
