@@ -36,3 +36,4 @@ export * from './effects/wax-seal';
 export * from './effects/bookshelf';
 export * from './effects/string-lights';
 export * from './effects/foil-balloons';
+export * from './effects/snow-globe';
