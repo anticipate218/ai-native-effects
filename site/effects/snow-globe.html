@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Snow Globe · AI Native Effects</title>
+    <meta name="description" content="A glass snow globe you can pick up and shake: snow swirls in the water and settles back onto the roofs and trees, or onto your own picture or numbers. Web Component, WebGL2." />
+    <meta property="og:title" content="Snow Globe · AI Native Effects" />
+    <meta property="og:image" content="https://anticipate218.github.io/ai-native-effects/media/snow-globe.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#070914" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../shared/site.css" />
+    <style>
+      .viewport.bleed.sg-stage { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: end; padding: 14px 10px 22px; background: radial-gradient(70% 70% at 50% 46%, #2b3358 0%, #1a1f3a 48%, #0c0f1f 100%); }
+      .viewport.bleed.sg-stage[data-room='paper'] { background: radial-gradient(70% 70% at 50% 46%, #fbf6ec 0%, #efe5d4 55%, #ded0ba 100%); }
+      #effect { width: min(100%, var(--ane-size, 400px)); }
+      .sg-readout { font-variant-numeric: tabular-nums; }
+      .sg-text { display: flex; gap: 8px; }
+      .sg-text input { flex: 1 1 0; width: 0; min-width: 0; font: inherit; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line, rgba(255, 255, 255, 0.16)); background: transparent; color: inherit; }
+    </style>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="logo" href="../">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 7V3.5" stroke="#b9a8ff" stroke-width="2" stroke-linecap="round" /><circle cx="16" cy="3.5" r="2.2" fill="#5ef2ff" /><rect x="3" y="7" width="26" height="22" rx="9" fill="#8f75ff" /><rect x="7" y="11" width="18" height="13" rx="6" fill="#0b0e24" /><rect x="11" y="14" width="3" height="6" rx="1.5" fill="#5ef2ff" /><rect x="18" y="14" width="3" height="6" rx="1.5" fill="#5ef2ff" /></svg>
+          AI Native Effects
+        </a>
+        <nav class="nav" aria-label="Main">
+          <a href="../#effects">Effects</a>
+          <a class="hide-sm" href="https://github.com/anticipate218/ai-native-effects/blob/main/docs/zh-CN/effects/snow-globe.md" lang="zh-CN">中文文档</a>
+          <a href="https://github.com/anticipate218/ai-native-effects">GitHub</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main" class="wrap">
+      <div class="pg-head">
+        <div class="crumbs"><a href="../">Effects</a> / UI FX</div>
+        <h1>Snow Globe</h1>
+        <p class="lead">
+          A winter keepsake for a holiday hero, a year-in-review card or a gift page. Pick the globe up and shake it:
+          snow lifts off the roofs, fills the water and drifts back down, gathering on whatever stands inside —
+          a cabin, a tree, gold numbers or your own picture.
+        </p>
+      </div>
+
+      <div class="pg">
+        <div class="panel viewport bleed sg-stage" id="viewport" data-room="night">
+          <ane-snow-globe id="effect" plate="Winter 2026"></ane-snow-globe>
+        </div>
+        <aside class="panel controls" aria-label="Controls">
+          <div class="control">
+            <span class="label">Try it</span>
+            <div class="actions">
+              <button type="button" class="btn small primary" id="shake">Shake</button>
+              <button type="button" class="btn small" id="calm">Settle now</button>
+              <button type="button" class="btn small" data-figure="2027">2027</button>
+              <button type="button" class="btn small" data-figure="♥">♥</button>
+              <button type="button" class="btn small" id="picture">A picture</button>
+            </div>
+          </div>
+          <div class="control">
+            <label for="figure">Inside <span class="hint">(a few big characters)</span></label>
+            <div class="sg-text"><input id="figure" maxlength="8" autocomplete="off" spellcheck="false" placeholder="scene" /></div>
+          </div>
+          <div class="control">
+            <label for="plate">Brass plate</label>
+            <div class="sg-text"><input id="plate" value="Winter 2026" maxlength="40" autocomplete="off" spellcheck="false" /></div>
+          </div>
+          <div id="controls" style="display: grid; gap: 18px"></div>
+          <p class="crumbs sg-readout" id="readout" aria-live="off">Snow: <span id="state">–</span></p>
+        </aside>
+        <div class="panel code" id="code"></div>
+      </div>
+
+      <section class="api" aria-labelledby="api-title">
+        <h2 id="api-title">API</h2>
+        <h3>Attributes</h3>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Attributes table">
+          <table>
+            <thead><tr><th scope="col">Attribute</th><th scope="col">Values</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead>
+            <tbody>
+              <tr><td><code>scene</code></td><td><code>cabin tree pines none</code></td><td><code>cabin</code></td><td>The miniature inside.</td></tr>
+              <tr><td><code>figure</code></td><td>up to 8 characters</td><td>–</td><td>Big golden characters instead of the centrepiece.</td></tr>
+              <tr><td><code>src</code></td><td>image URL (same origin or CORS)</td><td>–</td><td>Your own picture inside; snow settles on its top edges.</td></tr>
+              <tr><td><code>plate</code></td><td>text</td><td><code>Let it snow</code></td><td>Engraved on the brass plate; empty for none.</td></tr>
+              <tr><td><code>base</code></td><td><code>walnut oak ivory onyx</code></td><td><code>walnut</code></td><td>The wooden or lacquered base.</td></tr>
+              <tr><td><code>flakes</code></td><td><code>0</code>–<code>3000</code></td><td><code>900</code></td><td>Number of flakes.</td></tr>
+              <tr><td><code>glitter</code>, <code>ambient</code></td><td><code>0</code>–<code>1</code></td><td><code>0.07</code>, <code>0.6</code></td><td>Share of gold glitter; snow that keeps drifting when settled.</td></tr>
+              <tr><td><code>settle</code></td><td><code>2</code>–<code>30</code> s</td><td><code>7</code></td><td>How long a good shake takes to settle.</td></tr>
+              <tr><td><code>snow</code>, <code>sky</code>, <code>glow</code></td><td>colors</td><td><code>#fff</code>, <code>#23447a</code>, <code>#ffb252</code></td><td>Flakes, the evening inside, windows and lamps (also <code>--ane-snow</code>, <code>--ane-sky</code>, <code>--ane-glow</code>).</td></tr>
+              <tr><td><code>intro</code>, <code>interactive</code></td><td><code>false</code></td><td>on</td><td>Skip the first little swirl; turn off dragging, clicking and the button role.</td></tr>
+              <tr><td><code>label</code>, <code>seed</code></td><td>text, integer</td><td>auto, <code>5</code></td><td>Accessible name; where flakes and lumps of snow fall.</td></tr>
+              <tr><td><code>size</code>, <code>speed</code>, <code>motion</code></td><td></td><td><code>360px</code>, <code>1</code>, <code>auto</code></td><td>Width (height is 6 / 5 of it); time scale; reduced motion.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>JavaScript</h3>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="JavaScript API table">
+          <table>
+            <thead><tr><th scope="col">Member</th><th scope="col">Description</th></tr></thead>
+            <tbody>
+              <tr><td><code>shake(strength = 1)</code></td><td>Shake the globe where it stands (up to 1.5).</td></tr>
+              <tr><td><code>calm()</code></td><td>Put all the snow back at once.</td></tr>
+              <tr><td><code>energy</code>, <code>airborne</code>, <code>settled</code></td><td>Turbulence left in the water; resting flakes still floating; whether all are home.</td></tr>
+              <tr><td><code>globe</code>, <code>offset</code></td><td>Centre and radius of the glass in element pixels; how far it has been moved.</td></tr>
+              <tr><td><code>ane-snow-globe-shake</code></td><td>Event with <code>detail.strength</code>, once per shake.</td></tr>
+              <tr><td><code>ane-snow-globe-settle</code></td><td>Event when the last flake is back at rest.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>Preview media</h3>
+        <div class="downloads">
+          <a class="btn small" href="../media/snow-globe.gif">GIF</a>
+          <a class="btn small" href="../media/snow-globe.mp4">MP4</a>
+          <a class="btn small" href="../media/snow-globe.png">Poster PNG</a>
+          <a class="btn small" href="https://github.com/anticipate218/ai-native-effects/blob/main/docs/effects/snow-globe.md">Full docs</a>
+        </div>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <div class="wrap">
+        <span>MIT License · © 2026 anticipate218</span>
+        <span><a href="https://github.com/anticipate218/ai-native-effects/tree/main/src/effects/snow-globe">View source</a></span>
+      </div>
+    </footer>
+    <script type="module" src="./snow-globe.ts"></script>
+  </body>
+</html>

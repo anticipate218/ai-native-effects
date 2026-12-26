@@ -496,6 +496,24 @@
       "since": "0.30.0",
       "status": "stable",
       "preview": "<img src=\"./media/foil-balloons-thumb.png\" alt=\"\" loading=\"lazy\" style=\"width:100%;height:100%;object-fit:cover\">"
+    },
+    {
+      "id": "snow-globe",
+      "tag": "ane-snow-globe",
+      "title": "Snow Globe",
+      "titleZh": "雪花玻璃球",
+      "series": "UI FX",
+      "summary": "A glass snow globe you can pick up and shake: snow fills the water and settles back onto a lit cabin, a tree, golden numbers or your own picture, above a turned walnut base with an engraved brass plate.",
+      "summaryZh": "可以拿起来摇的玻璃雪花球：雪扬满球体再慢慢落回亮灯小屋、圣诞树、金色数字或你的图片上，下面是刻字铜牌胡桃木底座。",
+      "tech": [
+        "WebGL2",
+        "Canvas 2D",
+        "Web Component"
+      ],
+      "added": "2026-12-26",
+      "since": "0.31.0",
+      "status": "stable",
+      "preview": "<ane-snow-globe size=\"156px\" flakes=\"600\" plate=\"Winter\" seed=\"5\" style=\"margin-top:-30px\"></ane-snow-globe>"
     }
   ]
 }
