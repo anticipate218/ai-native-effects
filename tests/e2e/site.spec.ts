@@ -1724,3 +1724,124 @@ test('foil balloons under reduced motion: full at once, switched instantly, noth
   expect(await el.evaluate((n) => (n as Balloons).state)).toBe('deflated');
   expect(await el.evaluate((n) => (n as Balloons).inflation)).toBe(0);
 });
+
+type Globe = HTMLElement & {
+  webgl: boolean;
+  frames: number;
+  energy: number;
+  airborne: number;
+  settled: boolean;
+  offset: { x: number; y: number };
+  globe: { x: number; y: number; radius: number };
+  shake(strength?: number): void;
+  calm(): void;
+};
+
+/** Page coordinates of the middle of the glass, after scrolling it into view and settling the snow. */
+async function globePoint(page: Page): Promise<{ x: number; y: number; r: number }> {
+  const el = page.locator('#effect');
+  await el.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(150);
+  await el.evaluate((n) => (n as Globe).calm());
+  const box = (await el.boundingBox())!;
+  const g = await el.evaluate((n) => (n as Globe).globe);
+  return { x: box.x + g.x, y: box.y + g.y, r: g.radius };
+}
+
+test('snow globe: a drag picks it up and shakes the snow, then it comes back down and settles', async ({ page }) => {
+  const errors = collectErrors(page);
+  await page.goto('effects/snow-globe.html');
+  const el = page.locator('#effect');
+  expect(await el.evaluate((n) => (n as Globe).webgl)).toBe(true);
+  await el.evaluate((n) => n.setAttribute('settle', '3'));
+  await page.evaluate(() => {
+    const log: string[] = [];
+    (window as unknown as { __globe: string[] }).__globe = log;
+    for (const name of ['shake', 'settle']) document.getElementById('effect')!.addEventListener(`ane-snow-globe-${name}`, () => log.push(name));
+  });
+  const log = () => page.evaluate(() => (window as unknown as { __globe: string[] }).__globe);
+  const offset = () => el.evaluate((n) => (n as Globe).offset);
+
+  const g = await globePoint(page);
+  await page.mouse.move(g.x, g.y);
+  await page.mouse.down();
+  await expect(el).toHaveAttribute('data-drag', '');
+  await page.mouse.move(g.x, g.y - 60, { steps: 4 });
+  await expect.poll(() => offset().then((o) => o.y)).toBeLessThan(-40);
+  for (let i = 0; i < 12; i++) {
+    await page.mouse.move(g.x + (i % 2 ? 50 : -50), g.y - 60, { steps: 2 });
+    await page.waitForTimeout(100);
+  }
+  await expect.poll(() => el.evaluate((n) => (n as Globe).airborne)).toBeGreaterThan(300);
+  await page.mouse.up();
+  await page.mouse.move(0, 0);
+  await expect.poll(() => offset().then((o) => Math.hypot(o.x, o.y)), { timeout: 8_000 }).toBe(0);
+  await expect.poll(() => el.evaluate((n) => (n as Globe).settled), { timeout: 20_000 }).toBe(true);
+  const events = await log();
+  expect(events[0]).toBe('shake');
+  expect(events.at(-1)).toBe('settle');
+  expect(errors).toEqual([]);
+});
+
+test('snow globe: keyboard shake, and the playground controls rewrite the element and the snippet', async ({ page }) => {
+  const errors = collectErrors(page);
+  await page.goto('effects/snow-globe.html');
+  const el = page.locator('#effect');
+  const button = page.getByRole('button', { name: /Snow globe with a snowy cabin, engraved “Winter 2026”/ });
+  await el.evaluate((n) => (n as Globe).calm());
+  await button.press('Enter');
+  expect(await el.evaluate((n) => (n as Globe).energy)).toBeGreaterThan(0.8);
+  await expect.poll(() => el.evaluate((n) => (n as Globe).airborne)).toBeGreaterThan(300);
+  await page.getByRole('button', { name: 'Settle now' }).click();
+  expect(await el.evaluate((n) => (n as Globe).airborne)).toBe(0);
+
+  await page.getByRole('button', { name: 'tree', exact: true }).click();
+  await expect(el).toHaveAttribute('scene', 'tree');
+  await page.getByRole('button', { name: 'oak', exact: true }).click();
+  await expect(el).toHaveAttribute('base', 'oak');
+  await page.locator('#plate').fill('新年快乐');
+  await expect(page.getByRole('button', { name: /a decorated tree, engraved “新年快乐”/ })).toBeVisible();
+  await expect(page.locator('#code-snippet')).toContainText('scene="tree" base="oak" size="400px" plate="新年快乐"');
+  await page.getByRole('button', { name: '2027', exact: true }).click();
+  await expect(el).toHaveAttribute('figure', '2027');
+  await expect(page.locator('#code-snippet')).toContainText('figure="2027"');
+  await page.getByRole('button', { name: 'A picture' }).click();
+  await expect(el).toHaveAttribute('src', /^data:image\/svg/);
+  await expect(el).not.toHaveAttribute('figure');
+  await expect(page.locator('#code-snippet')).toContainText('src="/your-picture.png"');
+  await page.getByRole('button', { name: 'pines', exact: true }).click();
+  await expect(el).not.toHaveAttribute('src');
+  await page.getByLabel('Width').evaluate((input: HTMLInputElement) => {
+    input.value = '300';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  await expect.poll(() => el.boundingBox().then((b) => Math.round(b!.width))).toBe(300);
+  await page.getByRole('button', { name: 'paper', exact: true }).click();
+  await expect(page.locator('#viewport')).toHaveAttribute('data-room', 'paper');
+  await page.getByRole('tab', { name: 'React' }).click();
+  await expect(page.locator('#code-snippet')).toContainText("import 'ai-native-effects/snow-globe'");
+  expect(errors).toEqual([]);
+});
+
+test('snow globe under reduced motion: stills only, and it cannot be dragged', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('effects/snow-globe.html');
+  const el = page.locator('#effect');
+  const g = await globePoint(page);
+  await page.waitForTimeout(400);
+  const frames = () => el.evaluate((n) => (n as Globe).frames);
+  const before = await frames();
+  expect(before).toBeGreaterThan(0);
+  await page.waitForTimeout(400);
+  expect(await frames()).toBe(before);
+  await page.mouse.move(g.x, g.y);
+  await page.mouse.down();
+  await page.mouse.move(g.x + 60, g.y - 40, { steps: 5 });
+  await page.mouse.up();
+  expect(await el.evaluate((n) => (n as Globe).offset)).toEqual({ x: 0, y: 0 });
+  await el.evaluate((n) => (n as Globe).shake());
+  const up = await el.evaluate((n) => (n as Globe).airborne);
+  expect(up).toBeGreaterThan(100);
+  await page.waitForTimeout(600);
+  expect(await el.evaluate((n) => (n as Globe).airborne)).toBe(up);
+});
