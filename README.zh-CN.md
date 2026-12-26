@@ -220,6 +220,15 @@ AI Native Effects 专门为这些时刻提供小而可用于生产的组件。�
       <br><sub><a href="https://anticipate218.github.io/ai-native-effects/effects/foil-balloons.html">在线演示</a> · <a href="docs/zh-CN/effects/foil-balloons.md">文档</a> · <a href="src/effects/foil-balloons">源码</a></sub>
     </td>
   </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://anticipate218.github.io/ai-native-effects/effects/snow-globe.html"><img src="site/public/media/snow-globe.gif" alt="雪花玻璃球" width="100%"></a>
+      <br><b><a href="https://anticipate218.github.io/ai-native-effects/effects/snow-globe.html">雪花玻璃球</a></b> · <code>&lt;ane-snow-globe&gt;</code> · <sub>UI FX</sub>
+      <br><sub>可以拿起来摇的玻璃雪花球：雪扬满球体再慢慢落回亮灯小屋、圣诞树、金色数字或你的图片上，下面是刻字铜牌胡桃木底座。</sub>
+      <br><sub><a href="https://anticipate218.github.io/ai-native-effects/effects/snow-globe.html">在线演示</a> · <a href="docs/zh-CN/effects/snow-globe.md">文档</a> · <a href="src/effects/snow-globe">源码</a></sub>
+    </td>
+    <td width="50%"></td>
+  </tr>
 </table>
 <!-- effects:end -->
 

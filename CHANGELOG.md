@@ -6,6 +6,12 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.31.0] - 2026-12-26
+
+### Added
+
+- `<ane-snow-globe>` (Snow Globe, UI FX): a glass snow globe on a turned wooden base with an engraved brass plate, in WebGL2. Pick it up and shake it: snow lifts off the roofs and the ground, fills the water and settles back over `settle` seconds, collecting along the outlines of whatever stands inside: a lit log cabin with a snowman and lamp (`scene="cabin"`), a decorated tree (`tree`), a pine forest (`pines`), golden characters (`figure`) or your own picture (`src`). Every flake has a rest spot and returns to it; a shake flings it into its own part of the water, carried by a turning body of water, eddies and churn. The glass magnifies the middle, fringes and cools the edge and reflects a framed window. Drag it (a spring to the hand, jerks raise a blizzard, a small hop on the table), or click, press Enter, Space or the arrows to shake; `shake()`, `calm()`, `energy`, `airborne`, `settled`, `globe`, `offset`; events `ane-snow-globe-shake` and `ane-snow-globe-settle`. Also `plate`, `base` (walnut, oak, ivory, onyx), `flakes`, `glitter`, `ambient`, `snow`, `sky`, `glow`, `intro`, `interactive`, `label`, `seed`. Reduced motion shows stills; a 2D fallback without WebGL2. Playground and a Hollowpine & Co. winter gift-shop scene.
+
 ## [0.30.1] - 2026-12-25
 
 ### Fixed

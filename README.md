@@ -224,6 +224,15 @@ AI Native Effects is a library of small, production-ready components built for e
       <br><sub><a href="https://anticipate218.github.io/ai-native-effects/effects/foil-balloons.html">Playground</a> · <a href="docs/effects/foil-balloons.md">Docs</a> · <a href="src/effects/foil-balloons">Source</a></sub>
     </td>
   </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://anticipate218.github.io/ai-native-effects/effects/snow-globe.html"><img src="site/public/media/snow-globe.gif" alt="Snow Globe" width="100%"></a>
+      <br><b><a href="https://anticipate218.github.io/ai-native-effects/effects/snow-globe.html">Snow Globe</a></b> · <code>&lt;ane-snow-globe&gt;</code> · <sub>UI FX</sub>
+      <br><sub>A glass snow globe you can pick up and shake: snow fills the water and settles back onto a lit cabin, a tree, golden numbers or your own picture, above a turned walnut base with an engraved brass plate.</sub>
+      <br><sub><a href="https://anticipate218.github.io/ai-native-effects/effects/snow-globe.html">Playground</a> · <a href="docs/effects/snow-globe.md">Docs</a> · <a href="src/effects/snow-globe">Source</a></sub>
+    </td>
+    <td width="50%"></td>
+  </tr>
 </table>
 <!-- effects:end -->
 
