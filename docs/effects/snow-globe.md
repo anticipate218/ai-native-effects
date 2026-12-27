@@ -66,7 +66,7 @@ The element is `display: block`, `--ane-size` wide (360px) with a 5 / 6 aspect r
 - `shake(strength = 1)` shakes the globe where it stands (`0`–`1.5`); `calm()` puts all the snow back at once.
 - `energy` (turbulence left), `airborne` (resting flakes still in the water), `settled`, `flakeCount`, `webgl`, `frames`.
 - `globe`: centre `x`, `y` and `radius` of the glass in element CSS px, for overlays; `offset`: how far it has been moved.
-- `ane-snow-globe-shake`: `detail: { strength }`, once per shake (by hand, keyboard or `shake()`).
+- `ane-snow-globe-shake`: `detail: { strength }`, once per shake. `shake()`, a click or a key fire it at once; by hand it fires on a hard jolt, or once a gentler shake has sent about an eighth of the resting snow up. The same gesture counts the same at any frame rate.
 - `ane-snow-globe-settle`: when the last flake is back at rest.
 
 ## How it works

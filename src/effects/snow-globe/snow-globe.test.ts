@@ -281,6 +281,76 @@ describe('<ane-snow-globe>', () => {
     expect(seen).toEqual(['shake']);
   });
 
+  /** Frames of a chosen length, without the shared loop. */
+  const tick = (el: SnowGlobeElement, ms: number): void => (el as unknown as { tick(delta: number): void }).tick(ms);
+
+  /**
+   * The same hand, seen by a fast or a slow device: up, a few side-to-side swings and let go. The mouse
+   * reports every 8 ms; a frame gets everything that happened since the one before.
+   */
+  const jerk = (frameMs: number, { swings = 5, reach = 46, coalesced = false } = {}) => {
+    const el = mount('intro="false" settle="3"');
+    const seen = events(el);
+    const { x, y } = el.globe;
+    pointer(el, 'pointerdown', x, y);
+    const hand = (t: number): [number, number] => {
+      const s = (t - 300) / 250;
+      return [x + (s > 0 && s < swings ? reach * Math.sin(s * Math.PI * 2) : 0), y - Math.min(t / 300, 1) * 60];
+    };
+    let sampled = 0;
+    let peak = 0;
+    let force = 0;
+    for (let t = frameMs; t < 300 + swings * 250 + 200; t += frameMs) {
+      const samples: Array<[number, number]> = [];
+      for (; sampled <= t; sampled += 8) samples.push(hand(sampled));
+      if (coalesced) {
+        const all = samples.map(([clientX, clientY]) => new PointerEvent('pointermove', { clientX, clientY, pointerId: 1 }));
+        const last = all[all.length - 1]!;
+        Object.defineProperty(last, 'getCoalescedEvents', { value: () => all });
+        el.dispatchEvent(last);
+      } else {
+        for (const [px, py] of samples) pointer(el, 'pointermove', px, py);
+      }
+      tick(el, frameMs);
+      peak = Math.max(peak, el.airborne);
+      force = Math.max(force, el.energy);
+    }
+    pointer(el, 'pointerup', x, y - 60);
+    for (let t = 0; t < 9000; t += frameMs) tick(el, frameMs);
+    const result = { seen: [...seen], peak, force, settled: el.settled };
+    el.remove();
+    return result;
+  };
+
+  it('shakes the same however slowly the frames come', () => {
+    const fast = jerk(1000 / 60);
+    expect(fast.seen).toEqual(['shake', 'settle']);
+    expect(fast.peak).toBeGreaterThan(400);
+    for (const frame of [1000 / 30, 1000 / 12, 100]) {
+      for (const coalesced of [false, true]) {
+        const slow = jerk(frame, { coalesced });
+        expect(slow.seen).toEqual(['shake', 'settle']);
+        expect(slow.settled).toBe(true);
+        expect(slow.peak).toBeGreaterThan(fast.peak * 0.85);
+        expect(slow.peak).toBeLessThan(fast.peak * 1.15);
+      }
+    }
+  });
+
+  it('reports a shake once enough snow is up, and stays quiet for a gentle carry', () => {
+    for (const frame of [1000 / 60, 100]) {
+      // A slow, small wave of the hand moves nothing.
+      const carried = jerk(frame, { swings: 2, reach: 8 });
+      expect(carried.peak).toBe(0);
+      expect(carried.seen).toEqual([]);
+      // A longer, gentler shake never jolts hard, yet half the snow ends up in the water: one shake, one settle.
+      const gentle = jerk(frame, { swings: 8, reach: 24 });
+      expect(gentle.force).toBeLessThan(0.5);
+      expect(gentle.peak).toBeGreaterThan(400);
+      expect(gentle.seen).toEqual(['shake', 'settle']);
+    }
+  });
+
   it('keeps the globe inside its box however far it is pulled', () => {
     const el = mount();
     const { x, y, radius: r } = el.globe;

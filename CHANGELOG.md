@@ -6,6 +6,12 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.31.1] - 2026-12-27
+
+### Fixed
+
+- `<ane-snow-globe>`: shaking by hand now lifts the same snow on a slow device as on a fast one (the hand, the globe and the water are simulated in 60 Hz slices, including the pointer moves a slow frame merges), and `ane-snow-globe-shake` / `-settle` now also fire for a gentler shake that sends a good part of the snow up without a hard jolt. Before, such a shake, or any vigorous shake below about 17 fps, lifted hundreds of flakes without either event.
+
 ## [0.31.0] - 2026-12-26
 
 ### Added

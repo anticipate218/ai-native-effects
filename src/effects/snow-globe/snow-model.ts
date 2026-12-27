@@ -83,6 +83,8 @@ interface Eddy {
 
 export class SnowField {
   readonly count: number;
+  /** Flakes that have a resting place: all but the drifting ones. */
+  readonly restable: number;
   readonly pos: Float32Array;
   readonly vel: Float32Array;
   /** Rest spot (x, y, z); for drifting flakes the column they fall through. */
@@ -133,6 +135,7 @@ export class SnowField {
 
     const surfaces = surfaceSampler(options.profiles ?? []);
     const drifting = Math.round(n * clamp(options.ambient, 0, 1) * 0.16);
+    this.restable = n - drifting;
     const onObjects = surfaces ? Math.round(n * 0.3) : 0;
     for (let i = 0; i < n; i++) {
       const glint = rnd() < options.glitter;

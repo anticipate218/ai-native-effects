@@ -136,6 +136,8 @@ export class SnowGlobeElement extends EffectElement {
   #tilt = 0;
   #vtilt = 0;
   #drag: Drag | null = null;
+  /** Hand positions reported since the last frame; a slow device gets several per frame. */
+  #path: Array<[number, number]> = [];
 
   #intro = -1;
   #introDone = false;
@@ -593,13 +595,17 @@ export class SnowGlobeElement extends EffectElement {
   #onMove = (e: PointerEvent): void => {
     const drag = this.#drag;
     if (!drag || e.pointerId !== drag.id) return;
-    const [x, y] = this.#point(e);
-    const dx = x - drag.px;
-    const dy = y - drag.py;
-    if (Math.hypot(dx, dy) > 4) drag.moved = true;
     const reach = this.#reach();
-    drag.tx = clamp(drag.ox + dx, -reach.x, reach.x);
-    drag.ty = clamp(drag.oy + dy, -reach.up, 0);
+    // Browsers merge the moves of one frame into one event; a slow frame must not lose the swings inside it.
+    const merged = e.getCoalescedEvents?.() ?? [];
+    const rect = this.getBoundingClientRect();
+    for (const sample of merged.length ? merged : [e]) {
+      const dx = sample.clientX - rect.left - drag.px;
+      const dy = sample.clientY - rect.top - drag.py;
+      if (Math.hypot(dx, dy) > 4) drag.moved = true;
+      this.#path.push([clamp(drag.ox + dx, -reach.x, reach.x), clamp(drag.oy + dy, -reach.up, 0)]);
+    }
+    if (this.#path.length > 120) this.#path.splice(0, this.#path.length - 120);
     if (drag.moved) this.#introDone = true;
   };
 
@@ -614,6 +620,7 @@ export class SnowGlobeElement extends EffectElement {
 
   #release(): void {
     this.#drag = null;
+    this.#path = [];
     this.removeAttribute('data-drag');
   }
 
@@ -643,48 +650,32 @@ export class SnowGlobeElement extends EffectElement {
 
   /* -------------------------------------------------------------- motion */
 
-  /** Moves the globe (spring to the hand, or back to the table) and tells the snow how hard it was jerked. */
-  #move(dt: number): boolean {
+  /**
+   * Moves the globe (spring to the hand, or back to the table) and the water through one frame. It works in
+   * 60 Hz slices and walks through every hand position reported since the last frame, so the same gesture
+   * shakes the snow just as hard on a slow device as on a fast one.
+   */
+  #move(dt: number, field: SnowField): boolean {
     const drag = this.#drag;
-    const scale = this.#radius / 124;
+    const path = this.#path;
+    this.#path = [];
     const reach = this.#reach();
-    const vx0 = this.#vx;
-    const vy0 = this.#vy;
-    const steps = Math.max(1, Math.ceil(dt / (1 / 240)));
-    const h = dt / steps;
-    for (let i = 0; i < steps; i++) {
-      let ax: number;
-      let ay: number;
-      if (drag) {
-        ax = (drag.tx - this.#ox) * 420 - this.#vx * 30;
-        ay = (drag.ty - this.#oy) * 420 - this.#vy * 30;
-      } else {
-        ax = -this.#ox * 24 - this.#vx * 8;
-        ay = this.#oy < 0 || this.#vy < 0 ? 2600 * scale : 0;
-      }
-      this.#vx += ax * h;
-      this.#vy += ay * h;
-      this.#ox += this.#vx * h;
-      this.#oy += this.#vy * h;
-      if (Math.abs(this.#ox) > reach.x) {
-        this.#ox = Math.sign(this.#ox) * reach.x;
-        this.#vx = 0;
-      }
-      if (this.#oy < -reach.up) {
-        this.#oy = -reach.up;
-        this.#vy = 0;
-      }
-      if (this.#oy > 0) {
-        // Back on the table: one small hop, then still.
-        this.#oy = 0;
-        this.#vy = this.#vy > 150 * scale ? -this.#vy * 0.22 : 0;
-      }
-      const lean = clamp(this.#vx * 0.00028, -0.13, 0.13);
-      this.#vtilt += ((lean - this.#tilt) * 170 - this.#vtilt * 11) * h;
-      this.#tilt += this.#vtilt * h;
-    }
     const R = this.#radius || 1;
-    this.#field?.nudge((this.#vx - vx0) / dt / R, -(this.#vy - vy0) / dt / R, dt);
+    const span = Math.min(dt, 0.25);
+    const slices = Math.max(1, Math.round(span * 60));
+    const slice = span / slices;
+    const steps = Math.max(1, Math.ceil(slice / (1 / 240)));
+    const total = slices * steps;
+    for (let s = 0, step = 0; s < slices; s++) {
+      const vx0 = this.#vx;
+      const vy0 = this.#vy;
+      for (let i = 0; i < steps; i++, step++) {
+        if (drag && path.length) [drag.tx, drag.ty] = path[Math.ceil(((step + 1) * path.length) / total) - 1]!;
+        this.#spring(slice / steps, reach);
+      }
+      field.nudge((this.#vx - vx0) / slice / R, -(this.#vy - vy0) / slice / R, slice);
+      field.step(slice);
+    }
 
     const still = !drag && Math.abs(this.#ox) < 0.3 && this.#oy > -0.2 && Math.abs(this.#vx) < 4 && Math.abs(this.#vy) < 4 && Math.abs(this.#tilt) < 0.002 && Math.abs(this.#vtilt) < 0.02;
     if (still && (this.#ox || this.#oy || this.#vx || this.#vy || this.#tilt || this.#vtilt)) {
@@ -692,6 +683,33 @@ export class SnowGlobeElement extends EffectElement {
       this.#dirty = true;
     }
     return !still;
+  }
+
+  #spring(h: number, reach: { x: number; up: number }): void {
+    const drag = this.#drag;
+    const scale = this.#radius / 124;
+    const ax = drag ? (drag.tx - this.#ox) * 420 - this.#vx * 30 : -this.#ox * 24 - this.#vx * 8;
+    const ay = drag ? (drag.ty - this.#oy) * 420 - this.#vy * 30 : this.#oy < 0 || this.#vy < 0 ? 2600 * scale : 0;
+    this.#vx += ax * h;
+    this.#vy += ay * h;
+    this.#ox += this.#vx * h;
+    this.#oy += this.#vy * h;
+    if (Math.abs(this.#ox) > reach.x) {
+      this.#ox = Math.sign(this.#ox) * reach.x;
+      this.#vx = 0;
+    }
+    if (this.#oy < -reach.up) {
+      this.#oy = -reach.up;
+      this.#vy = 0;
+    }
+    if (this.#oy > 0) {
+      // Back on the table: one small hop, then still.
+      this.#oy = 0;
+      this.#vy = this.#vy > 150 * scale ? -this.#vy * 0.22 : 0;
+    }
+    const lean = clamp(this.#vx * 0.00028, -0.13, 0.13);
+    this.#vtilt += ((lean - this.#tilt) * 170 - this.#vtilt * 11) * h;
+    this.#tilt += this.#vtilt * h;
   }
 
   protected tick(deltaMs: number): void {
@@ -715,10 +733,11 @@ export class SnowGlobeElement extends EffectElement {
         this.#unsettled = true;
       }
     }
-    const moving = this.#move(dt);
-    field.step(dt);
+    const moving = this.#move(dt, field);
 
-    if (!this.#shaking && field.energy > 0.5) {
+    // A shake is a hard jolt, or a gentler one that still sends a good part of the resting snow up.
+    const up = field.energy > 0.1 && field.airborne > Math.max(2, field.restable * 0.12);
+    if (!this.#shaking && (field.energy > 0.5 || (up && !this.#unsettled))) {
       this.#shaking = true;
       this.#unsettled = true;
       this.#introDone = true;

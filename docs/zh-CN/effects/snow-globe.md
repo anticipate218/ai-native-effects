@@ -51,7 +51,7 @@ globe.calm();                           // 雪立即归位
 | `intro` / `interactive` | 开 | `false` 关闭首次入场的小旋涡 / 关闭交互 |
 | `label` / `seed` / `size` / `speed` / `motion` | | 无障碍名称、随机种子、宽度、速度倍率、减少动效 |
 
-JavaScript：`shake()`、`calm()`、`energy`、`airborne`、`settled`、`globe`、`offset`；事件 `ane-snow-globe-shake`、`ane-snow-globe-settle`。
+JavaScript：`shake()`、`calm()`、`energy`、`airborne`、`settled`、`globe`、`offset`；事件 `ane-snow-globe-shake`、`ane-snow-globe-settle`。手摇时，猛一甩或轻摇到约八分之一的雪扬起都会触发一次 `shake`，雪全部落定后触发 `settle`；同一手势在任何帧率下效果一致。
 
 ## 实现
 
