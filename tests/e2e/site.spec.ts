@@ -1428,10 +1428,12 @@ test('bookshelf: playground buttons and controls drive it; a click beside an ope
   await expect.poll(async () => (await el.evaluate(shelfState)).state, { timeout: 10_000 }).toBe('open');
   await expect(page.locator('#event-log')).toContainText('open');
   // Click the wall near the top-left corner, beside the book (centred first, clear of the sticky header).
-  await el.evaluate((n) => n.scrollIntoView({ block: 'center' }));
-  await page.waitForTimeout(200);
+  // The site scrolls smoothly, so centre instantly and check the point is on the shelf before clicking.
+  await el.evaluate((n) => n.scrollIntoView({ block: 'center', behavior: 'instant' }));
   const box = (await el.boundingBox())!;
-  await page.mouse.click(box.x + 10, box.y + 30);
+  const beside = { x: box.x + 10, y: box.y + 30 };
+  expect(await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.id, beside)).toBe('effect');
+  await page.mouse.click(beside.x, beside.y);
   await expect.poll(async () => (await el.evaluate(shelfState)).state, { timeout: 10_000 }).toBe('closed');
   // Turning the lean off keeps the neighbours upright.
   await el.evaluate((n) => n.setAttribute('lean', 'off'));
